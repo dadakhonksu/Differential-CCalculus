@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 4 Visual Guide</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    // Theme: saved choice wins, otherwise follow the system setting. Runs before paint to avoid a flash.
+    (function () {
+      let t = null;
+      try { t = localStorage.getItem('math101-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f5f5f6;
+      --fg: #18181b;
+      --card: #ffffff;
+      --border: #e2e2e6;
+      --muted: #6b6b75;
+      --accent: #dc2626;
+      --accent-soft: #fef2f2;
+      --plot-bg: #fcfcfd;
+      --grid: #ececf0;
+      --axis: #9a9aa5;
+      --c-f: #2563eb;
+      --c-f-soft: rgba(37, 99, 235, .14);
+      --c-tan: #dc2626;
+      --c-tan-soft: rgba(220, 38, 38, .14);
+      --c-sec: #d97706;
+      --c-sec-soft: rgba(217, 119, 6, .16);
+      --c-d: #059669;
+      --c-d-soft: rgba(5, 150, 105, .14);
+      --good: #047857;
+      --bad: #b91c1c;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0c0c0e;
+      --fg: #f4f4f5;
+      --card: #17171a;
+      --border: #2c2c31;
+      --muted: #a1a1aa;
+      --accent: #f87171;
+      --accent-soft: rgba(248, 113, 113, .1);
+      --plot-bg: #121215;
+      --grid: #222227;
+      --axis: #5f5f69;
+      --c-f: #60a5fa;
+      --c-f-soft: rgba(96, 165, 250, .16);
+      --c-tan: #f87171;
+      --c-tan-soft: rgba(248, 113, 113, .16);
+      --c-sec: #fbbf24;
+      --c-sec-soft: rgba(251, 191, 36, .16);
+      --c-d: #34d399;
+      --c-d-soft: rgba(52, 211, 153, .15);
+      --good: #34d399;
+      --bad: #f87171;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+    a { color: var(--accent); }
+    h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 .5em; }
+    h2 { font-size: 1.55rem; letter-spacing: -.01em; }
+    h3 { font-size: 1.15rem; margin-top: .2em; }
+    h4 { font-size: 1rem; }
+    p { margin: .55em 0; }
+    .muted { color: var(--muted); }
+    .small { font-size: .875rem; }
+
+    header.top { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; text-align: center; }
+    header.top .kicker { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    header.top h1 { font-size: clamp(1.4rem, 4vw, 2.1rem); font-weight: 900; letter-spacing: -.02em; margin: .25em 0 .3em; }
+    header.top .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 10px; font-size: .85rem; font-weight: 600; }
+    header.top .links a { text-decoration: none; }
+    header.top .links a:hover { text-decoration: underline; }
+
+    nav.toc { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+    nav.toc .inner { display: flex; gap: 6px; align-items: center; overflow-x: auto; max-width: 980px; margin: 0 auto; padding: 8px 16px; }
+    nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); font-size: .85rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); }
+    nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+    nav.toc a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    :root[data-theme="dark"] nav.toc a[aria-current="page"] { color: #18181b; }
+    nav.toc .spacer { flex: 1; }
+
+    .picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 16px; text-align: left; }
+    .picker a { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--fg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--bg); }
+    .picker a:hover { border-color: var(--accent); }
+    .picker a span:last-child { font-size: .82rem; color: var(--muted); }
+    .picker .pnum { font-weight: 900; color: var(--accent); font-size: .85rem; }
+    .picker a[aria-current="page"] { border: 2px solid var(--accent); background: var(--accent-soft); }
+
+    .page { display: none; }
+    .page.active { display: block; }
+    .outline { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+    .outline ol { margin: 6px 0 0; padding-left: 1.4em; columns: 2 240px; column-gap: 28px; }
+    .outline li { margin: 3px 0; break-inside: avoid; }
+    .outline button { font: inherit; background: none; border: 0; padding: 0; color: var(--fg); text-align: left; cursor: pointer; }
+    .outline button:hover { color: var(--accent); text-decoration: underline; }
+    .pager { display: flex; gap: 12px; margin: 26px 0 8px; }
+    .pager a { flex: 1; text-decoration: none; color: var(--fg); border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 12px 16px; }
+    .pager a:hover { border-color: var(--accent); }
+    .pager a small { display: block; color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .pager a b { color: var(--accent); }
+    .pager a.next { text-align: right; }
+    .pager .gap { flex: 1; }
+    .btn { font: inherit; font-size: .85rem; font-weight: 600; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; white-space: nowrap; }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    :root[data-theme="dark"] .btn.primary { color: #18181b; }
+
+    .sec-head { margin: 40px 0 8px; display: flex; gap: 14px; align-items: flex-start; }
+    .badge { flex: none; font-weight: 900; font-size: 1.1rem; color: #fff; background: var(--accent); border-radius: 12px; padding: 6px 11px; line-height: 1.2; }
+    :root[data-theme="dark"] .badge { color: #18181b; }
+    .sec-head p { margin: .1em 0 0; color: var(--muted); }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin: 16px 0; }
+    .card > h3:first-child { margin-top: 0; }
+    .step-tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+
+    .formula { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 10px 16px; border-radius: 10px; margin: 12px 0; overflow-x: auto; }
+    .formula .name { font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+    .formula .katex-display { margin: .4em 0; }
+    .tip, .warn, .note { border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: .95rem; }
+    .tip { background: var(--c-d-soft); border: 1px solid color-mix(in srgb, var(--c-d) 40%, transparent); }
+    .warn { background: var(--c-sec-soft); border: 1px solid color-mix(in srgb, var(--c-sec) 45%, transparent); }
+    .note { background: var(--c-f-soft); border: 1px solid color-mix(in srgb, var(--c-f) 40%, transparent); }
+    .tip b:first-child, .warn b:first-child, .note b:first-child { margin-right: 4px; }
+
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .box { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--card); min-width: 0; }
+    .box h4 { margin-bottom: .2em; }
+    .box .katex-display { margin: .5em 0; overflow-x: auto; overflow-y: hidden; }
+
+    .rule .num { font-size: .7rem; font-weight: 800; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+    .rule .say { font-size: .9rem; color: var(--muted); font-style: italic; }
+    .rule .eg { font-size: .9rem; border-top: 1px dashed var(--border); padding-top: 6px; margin-top: 6px; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 12px 0 8px; }
+    .controls label { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; max-width: 100%; min-width: 0; }
+    .controls input[type=range] { width: 240px; flex: 1 1 120px; min-width: 0; accent-color: var(--accent); }
+    .controls input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font: inherit; font-size: .9rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .val { font-variant-numeric: tabular-nums; min-width: 4.2em; display: inline-block; color: var(--muted); font-weight: 600; }
+
+    canvas.plot { width: 100%; display: block; border-radius: 10px; background: var(--plot-bg); border: 1px solid var(--border); touch-action: pan-y; }
+    .plot-caption { font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+    .readout { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-top: 10px; font-variant-numeric: tabular-nums; overflow-x: auto; }
+    .readout .row { margin: 2px 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; margin: 8px 2px; }
+    .legend > span { display: inline-flex; align-items: center; gap: 6px; }
+    .sw { width: 18px; height: 4px; border-radius: 2px; display: inline-block; }
+    .sw.f { background: var(--c-f); } .sw.tan { background: var(--c-tan); } .sw.sec { background: var(--c-sec); } .sw.d { background: var(--c-d); }
+    .sw.dash { background: repeating-linear-gradient(90deg, var(--c-sec) 0 5px, transparent 5px 8px); }
+    .c-f { color: var(--c-f); } .c-tan { color: var(--c-tan); } .c-sec { color: var(--c-sec); } .c-d { color: var(--c-d); }
+    .c-good { color: var(--good); } .c-bad { color: var(--bad); }
+
+    .two-col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+    .two-col > *, .grid2 > *, .grid3 > *, .grid4 > * { min-width: 0; }
+
+    table.t { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+    table.t th, table.t td { border-bottom: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    table.t th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    table.t tr.hl td { color: var(--c-tan); font-weight: 700; }
+    .table-scroll { overflow-x: auto; }
+
+    .example { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+    .example > .ex-title { font-weight: 800; margin-bottom: 4px; }
+    .example > .ex-title .tag { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-right: 8px; }
+    .example .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+    .answer { display: inline-block; border: 2px solid var(--c-d); border-radius: 8px; padding: 2px 10px; margin-top: 4px; }
+
+    details.more { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
+    details.more summary { cursor: pointer; font-weight: 700; }
+    details.more[open] summary { margin-bottom: 6px; }
+
+    .quiz .q { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 10px 0; }
+    .quiz .qtext { font-weight: 600; margin: 0 0 8px; }
+    .quiz .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+    .quiz .opt { font: inherit; text-align: left; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; min-height: 44px; }
+    .quiz .opt:hover { border-color: var(--accent); }
+    .quiz .opt .katex { font-size: 1.25em; }
+    .quiz .opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+    .quiz .opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+    .quiz .why { display: none; margin-top: 10px; font-size: .93rem; border-top: 1px dashed var(--border); padding-top: 8px; }
+    .quiz .q.done .why { display: block; }
+    .quiz .score { font-weight: 700; font-size: .9rem; color: var(--muted); }
+
+    svg.diagram { width: 100%; height: auto; display: block; }
+    svg.diagram text { fill: var(--fg); font: 600 13px system-ui, sans-serif; }
+    svg.diagram .muted-t { fill: var(--muted); font-weight: 500; }
+
+    .cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .cheat > div { padding: 10px 14px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); min-width: 0; overflow-x: auto; }
+    .cheat .lbl { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .katex { font-size: 1.08em; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30px 0 50px; }
+    @media (max-width: 600px) { .card { padding: 16px; } .sec-head { margin-top: 30px; } h2 { font-size: 1.3rem; } }
+    @media print { nav.toc, .controls, .btn { display: none !important; } .card { break-inside: avoid; } }
+    nav.toc a.home { border-color: transparent; background: transparent; }
+    nav.toc .chap { display: inline-flex; flex: none; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--card); }
+    nav.toc .chap a { border: 0; border-radius: 0; padding: 5px 11px; }
+    nav.toc .chap a + a { border-left: 1px solid var(--border); }
+    nav.toc .chap a.on { background: var(--accent-soft); color: var(--accent); }
+    nav.toc .vsep { flex: none; width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+    table.signchart th, table.signchart td { text-align: center; }
+    table.signchart th:first-child, table.signchart td:first-child { text-align: left; }
+    table.signchart td.pos { color: var(--good); font-weight: 700; }
+    table.signchart td.neg { color: var(--bad); font-weight: 700; }
+    .btn:disabled { opacity: .45; cursor: default; }
+  </style>
+</head>
+<body>
+  <nav class="toc" aria-label="Sections">
+    <div class="inner">
+      <a class="home" href="index.html" title="All study pages">⌂ Home</a>
+      <span class="chap" aria-label="Chapter"><a href="chapter3_derivatives.html">Ch 3</a><a href="chapter4.html" class="on" aria-current="true">Ch 4</a></span>
+      <span class="vsep"></span>
+      <a href="#s41" data-tab="s41">4.1 Inc / dec</a>
+      <a href="#s42" data-tab="s42">4.2 Concavity</a>
+      <a href="#s43" data-tab="s43">4.3 Extrema</a>
+      <a href="#s44" data-tab="s44">4.4 Sketching</a>
+      <a href="#s45" data-tab="s45">4.5 Optimization</a>
+      <a href="#cheat" data-tab="cheat">★ Cheat sheet</a>
+      <span class="spacer"></span>
+      <button class="btn" onclick="toggleTheme()" aria-label="Switch between light and dark mode">◐ Theme</button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="top">
+      <div class="kicker">Math 101 &bull; Chapter Four: Applications of Differentiation</div>
+      <h1>What the Derivative Tells You</h1>
+      <p class="muted">f′ says where the graph rises and falls, f″ says how it bends. Put them together to find maxima, sketch curves and solve optimization problems.</p>
+      <div class="picker" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))">
+        <a href="#s41" data-tab="s41"><span class="pnum">4.1</span><b>Monotonic Behavior</b><span>Increasing and decreasing: the sign of f′</span></a>
+        <a href="#s42" data-tab="s42"><span class="pnum">4.2</span><b>Concavity &amp; Inflection</b><span>How the graph bends: the sign of f″</span></a>
+        <a href="#s43" data-tab="s43"><span class="pnum">4.3</span><b>Extrema of Functions</b><span>Local and absolute max and min, the two tests</span></a>
+        <a href="#s44" data-tab="s44"><span class="pnum">4.4</span><b>Curve Sketching</b><span>Everything together, step by step</span></a>
+        <a href="#s45" data-tab="s45"><span class="pnum">4.5</span><b>Optimization</b><span>Word problems: the biggest or the smallest</span></a>
+      </div>
+      <div class="links">
+        <a href="index.html">&larr; Home</a>
+        <a href="chapter3_derivatives.html">Chapter 3</a>
+        <a href="mock_exams.html">Full Mock Exams</a>
+        <a href="math101_practice.html">Quick Drills</a>
+      </div>
+    </header>
+
+    <!-- ===================================================== 4.1 ===================================================== -->
+    <div class="page" id="s41" data-title="4.1 Monotonic Behavior">
+    <div class="sec-head">
+      <span class="badge">4.1</span>
+      <div>
+        <h2>Monotonic Behavior of Functions</h2>
+        <p>Where does the graph go up, and where does it go down? The sign of \(f'\) answers it.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <span class="step-tag">The big idea</span>
+      <h3>The slope tells you the direction</h3>
+      <p>\(f'(x)\) is the slope of the tangent line. A positive slope means the graph is climbing, a negative slope means it is falling.</p>
+      <div class="grid3">
+        <div class="box"><h4 class="c-d">\(f'(x)&gt;0\) on an interval</h4>\(f\) is <b>increasing</b> there ↗</div>
+        <div class="box"><h4 class="c-tan">\(f'(x)&lt;0\) on an interval</h4>\(f\) is <b>decreasing</b> there ↘</div>
+        <div class="box"><h4 class="muted">\(f'(x)=0\) on an interval</h4>\(f\) is <b>constant</b> there →</div>
+      </div>
+      <div class="formula">
+        <div class="name">Critical number</div>
+        \(c\) is a <b>critical number</b> of \(f\) if \(c\) is in the domain of \(f\) and
+        \[ f'(c)=0 \qquad\text{or}\qquad f'(c)\ \text{does not exist}. \]
+        <div class="small muted">\(f'\) can only change sign at a critical number, or at a point where \(f\) itself is not defined. So these are the only places to cut the number line.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">See it</span>
+      <h3>Green where it climbs, red where it falls</h3>
+      <p>Move the point along the graph. The colour of the curve on top matches the sign of \(f'\) underneath: the curve turns from green to red exactly where \(f'\) crosses zero.</p>
+      <div class="controls">
+        <div class="chips" id="incChips">
+          <button class="chip" data-k="a" aria-pressed="true">\(x^3-3x^2-9x+1\)</button>
+          <button class="chip" data-k="b" aria-pressed="false">\(x+\frac4x\)</button>
+          <button class="chip" data-k="c" aria-pressed="false">\(x^4-2x^2\)</button>
+          <button class="chip" data-k="d" aria-pressed="false">\(x+2\cos x\)</button>
+        </div>
+      </div>
+      <div class="controls">
+        <label>Point \(x\) <input type="range" id="incX" min="-3" max="5" step="0.01" value="0.5"><span class="val" id="incXVal"></span></label>
+      </div>
+      <canvas class="plot" id="incCanvas"></canvas>
+      <p class="plot-caption">Top: \(y=f(x)\). Below: \(y=f'(x)\), shaded green where it is positive and red where it is negative.</p>
+      <canvas class="plot" id="incDCanvas" style="margin-top:8px"></canvas>
+      <div class="legend">
+        <span><i class="sw d"></i> increasing (\(f'&gt;0\))</span>
+        <span><i class="sw tan"></i> decreasing (\(f'&lt;0\))</span>
+        <span>● critical numbers</span>
+      </div>
+      <div class="readout" id="incOut"></div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">The method</span>
+      <h3>Four steps, every time</h3>
+      <div class="grid4">
+        <div class="box rule"><div class="num">Step 1</div><b>Domain</b> of \(f\). Never skip it: points outside the domain still go on the number line.</div>
+        <div class="box rule"><div class="num">Step 2</div><b>Critical numbers:</b> solve \(f'(x)=0\), and find where \(f'\) does not exist (but \(f\) does).</div>
+        <div class="box rule"><div class="num">Step 3</div><b>Sign chart:</b> cut the line at those points, test one \(x\) in each interval in \(f'\).</div>
+        <div class="box rule"><div class="num">Step 4</div><b>Answer</b> in intervals: \(+\) increasing, \(-\) decreasing.</div>
+      </div>
+      <h4 style="margin-top:16px">What a sign chart looks like</h4>
+      <p>For \(f(x)=x^3-3x^2-9x+1\): \(f'(x)=3x^2-6x-9=3(x+1)(x-3)\), critical numbers \(-1\) and \(3\).</p>
+      <div class="table-scroll">
+        <table class="t signchart">
+          <thead><tr><th>Interval</th><th>\((-\infty,-1)\)</th><th>\((-1,3)\)</th><th>\((3,\infty)\)</th></tr></thead>
+          <tbody>
+            <tr><td>Test \(x\)</td><td>\(-2\)</td><td>\(0\)</td><td>\(4\)</td></tr>
+            <tr><td>\(x+1\)</td><td class="neg">−</td><td class="pos">+</td><td class="pos">+</td></tr>
+            <tr><td>\(x-3\)</td><td class="neg">−</td><td class="neg">−</td><td class="pos">+</td></tr>
+            <tr><td><b>\(f'(x)\)</b></td><td class="pos"><b>+</b></td><td class="neg"><b>−</b></td><td class="pos"><b>+</b></td></tr>
+            <tr><td><b>\(f\)</b></td><td class="pos">↗ increasing</td><td class="neg">↘ decreasing</td><td class="pos">↗ increasing</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tip"><b>Speed trick:</b> factor \(f'\) and track the sign of each factor, as in the table. A squared factor like \((x+3)^2\) is never negative, so it never changes the sign.</div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">Worked examples</span>
+      <h3>The four types you will meet</h3>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 1</span>Polynomial</div>
+        <p>\(f(x)=x^3-3x^2-9x+1\). Domain \(\mathbb R\). \(f'(x)=3(x+1)(x-3)=0\Rightarrow x=-1,\ 3\). Sign chart above.</p>
+        <p><span class="answer">Increasing on \((-\infty,-1]\cup[3,\infty)\); decreasing on \([-1,3]\).</span></p>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 2</span>A gap in the domain</div>
+        <p>\(f(x)=x+\dfrac4x\). Domain \(x\neq0\). \(f'(x)=1-\dfrac4{x^2}=\dfrac{x^2-4}{x^2}=0\Rightarrow x=\pm2\).</p>
+        <p>\(f'\) does not exist at \(x=0\), but \(0\) is <b>not</b> in the domain, so it is not a critical number. It still goes on the number line, because the sign can change there.</p>
+        <div class="table-scroll">
+          <table class="t signchart">
+            <thead><tr><th>Interval</th><th>\((-\infty,-2)\)</th><th>\((-2,0)\)</th><th>\((0,2)\)</th><th>\((2,\infty)\)</th></tr></thead>
+            <tbody><tr><td><b>\(f'\)</b></td><td class="pos">+</td><td class="neg">−</td><td class="neg">−</td><td class="pos">+</td></tr></tbody>
+          </table>
+        </div>
+        <p><span class="answer">Increasing on \((-\infty,-2]\) and \([2,\infty)\); decreasing on \([-2,0)\) and \((0,2]\).</span></p>
+        <div class="warn"><b>Don't write</b> \([-2,0)\cup(0,2]\) as one interval of "decreasing": \(f\) is not decreasing across the gap (\(f(-1)=-5\) but \(f(1)=5\)). Use "and".</div>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 3</span>\(f'\) does not exist</div>
+        <p>\(f(x)=x^{2/3}\). \(f'(x)=\dfrac{2}{3x^{1/3}}\): never \(0\), but undefined at \(x=0\), which <b>is</b> in the domain. So \(x=0\) is a critical number.</p>
+        <p>\(x&lt;0\): \(f'&lt;0\). \(x&gt;0\): \(f'&gt;0\). <span class="answer">Decreasing on \((-\infty,0]\), increasing on \([0,\infty)\).</span></p>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 4</span>Trig on an interval</div>
+        <p>\(f(x)=x+2\cos x\) on \([0,2\pi]\). \(f'(x)=1-2\sin x=0\Rightarrow\sin x=\tfrac12\Rightarrow x=\tfrac\pi6,\ \tfrac{5\pi}6\).</p>
+        <p>Test: \(f'(0)=1&gt;0\), \(f'(\tfrac\pi2)=-1&lt;0\), \(f'(\tfrac{3\pi}2)=3&gt;0\).</p>
+        <p><span class="answer">Increasing on \([0,\tfrac\pi6]\cup[\tfrac{5\pi}6,2\pi]\); decreasing on \([\tfrac\pi6,\tfrac{5\pi}6]\).</span></p>
+        <div class="tip"><b>Remember:</b> \(\sin x=\tfrac12\) has <b>two</b> solutions in \([0,2\pi]\). Use the unit circle to find all of them.</div>
+      </div>
+
+      <div class="warn"><b>Exam traps:</b> forgetting points where \(f'\) does not exist (roots, absolute values, \(x^{2/3}\)); calling a point outside the domain a critical number; joining intervals across a gap with \(\cup\).</div>
+    </section>
+
+    <section class="card quiz" id="quiz41">
+      <span class="step-tag">Self-check</span>
+      <h3>4.1 quick quiz <span class="score" data-score></span></h3>
+    </section>
+    </div>
+
+    <!-- ===================================================== 4.2 ===================================================== -->
+    <div class="page" id="s42" data-title="4.2 Concavity and Inflection Points">
+    <div class="sec-head">
+      <span class="badge">4.2</span>
+      <div>
+        <h2>Concavity and Inflection Points</h2>
+        <p>\(f'\) says up or down. \(f''\) says which way the graph <b>bends</b>.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <span class="step-tag">The big idea</span>
+      <h3>Cup or cap</h3>
+      <svg class="diagram" viewBox="0 0 760 180" role="img" aria-label="Left: a cup shape, concave up, with the tangent line below the curve. Right: a cap shape, concave down, with the tangent line above the curve.">
+        <path d="M60,40 Q190,230 320,40" style="fill:none;stroke:var(--c-f);stroke-width:4"/>
+        <line x1="110" y1="128" x2="270" y2="128" style="stroke:var(--c-tan);stroke-width:2.5"/>
+        <text x="190" y="160" text-anchor="middle">concave UP: f″ &gt; 0</text>
+        <text x="190" y="178" text-anchor="middle" class="muted-t">holds water · tangent line BELOW the curve</text>
+        <path d="M440,140 Q570,-50 700,140" style="fill:none;stroke:var(--c-sec);stroke-width:4"/>
+        <line x1="490" y1="45" x2="650" y2="45" style="stroke:var(--c-tan);stroke-width:2.5"/>
+        <text x="570" y="160" text-anchor="middle">concave DOWN: f″ &lt; 0</text>
+        <text x="570" y="178" text-anchor="middle" class="muted-t">spills water · tangent line ABOVE the curve</text>
+      </svg>
+      <div class="grid2">
+        <div class="box"><h4 style="color:var(--c-f)">\(f''(x)&gt;0\) on an interval</h4>\(f\) is <b>concave up</b>: the slopes \(f'\) are increasing.</div>
+        <div class="box"><h4 class="c-sec">\(f''(x)&lt;0\) on an interval</h4>\(f\) is <b>concave down</b>: the slopes \(f'\) are decreasing.</div>
+      </div>
+      <div class="formula">
+        <div class="name">Inflection point</div>
+        A point \(\big(c,f(c)\big)\) <b>on the graph</b> where the concavity changes (up → down or down → up).
+        <div class="small muted">Candidates: \(f''(c)=0\) or \(f''(c)\) does not exist. A candidate is an inflection point only if \(f''\) <b>changes sign</b> there and \(f(c)\) is defined.</div>
+      </div>
+      <div class="note"><b>Concavity is not the same as increasing.</b> A graph can be increasing and concave down at the same time (like \(\sqrt x\)): it climbs, but more and more slowly.</div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">See it</span>
+      <h3>Slide the tangent line along the curve</h3>
+      <p>Where the curve is <b style="color:var(--c-f)">blue</b>, the tangent line sits <b>below</b> it (concave up). Where it is <b class="c-sec">orange</b>, the tangent sits <b>above</b> (concave down). At an inflection point the tangent line <b>crosses</b> the curve.</p>
+      <div class="controls">
+        <div class="chips" id="ccChips">
+          <button class="chip" data-k="a" aria-pressed="true">\(x^3-3x^2+1\)</button>
+          <button class="chip" data-k="b" aria-pressed="false">\(x^4-4x^3\)</button>
+          <button class="chip" data-k="c" aria-pressed="false">\(\sin x\)</button>
+          <button class="chip" data-k="d" aria-pressed="false">\(\sqrt[3]{x}\)</button>
+        </div>
+      </div>
+      <div class="controls">
+        <label>Point \(x\) <input type="range" id="ccX" min="-1.5" max="3.5" step="0.01" value="-0.3"><span class="val" id="ccXVal"></span></label>
+      </div>
+      <canvas class="plot" id="ccCanvas"></canvas>
+      <div class="legend">
+        <span><i class="sw f"></i> concave up (\(f''&gt;0\))</span>
+        <span><i class="sw sec"></i> concave down (\(f''&lt;0\))</span>
+        <span><i class="sw tan"></i> tangent line</span>
+        <span>● inflection points</span>
+      </div>
+      <div class="readout" id="ccOut"></div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">The method</span>
+      <h3>Same as 4.1, one derivative higher</h3>
+      <div class="grid4">
+        <div class="box rule"><div class="num">Step 1</div>Domain, then \(f'\) and \(f''\). Simplify \(f''\) and factor it.</div>
+        <div class="box rule"><div class="num">Step 2</div>Solve \(f''(x)=0\) and find where \(f''\) does not exist.</div>
+        <div class="box rule"><div class="num">Step 3</div>Sign chart of \(f''\): \(+\) concave up, \(-\) concave down.</div>
+        <div class="box rule"><div class="num">Step 4</div>Inflection point where the sign changes <b>and</b> \(f\) is defined. Give the point \(\big(c,f(c)\big)\).</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">Worked examples</span>
+      <h3>Including the two famous traps</h3>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 1</span>Cubic</div>
+        <p>\(f(x)=x^3-3x^2+1\). \(f'=3x^2-6x\), \(f''=6x-6=0\Rightarrow x=1\).</p>
+        <p>\(x&lt;1\): \(f''&lt;0\). \(x&gt;1\): \(f''&gt;0\). It changes sign, and \(f(1)=1-3+1=-1\).</p>
+        <p><span class="answer">Concave down on \((-\infty,1)\), up on \((1,\infty)\); inflection point \((1,-1)\).</span></p>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 2</span>Two inflection points</div>
+        <p>\(f(x)=x^4-4x^3\). \(f'=4x^3-12x^2\), \(f''=12x^2-24x=12x(x-2)=0\Rightarrow x=0,\ 2\).</p>
+        <div class="table-scroll">
+          <table class="t signchart">
+            <thead><tr><th>Interval</th><th>\((-\infty,0)\)</th><th>\((0,2)\)</th><th>\((2,\infty)\)</th></tr></thead>
+            <tbody>
+              <tr><td><b>\(f''\)</b></td><td class="pos">+</td><td class="neg">−</td><td class="pos">+</td></tr>
+              <tr><td><b>\(f\)</b></td><td>∪ up</td><td>∩ down</td><td>∪ up</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><span class="answer">Inflection points \((0,0)\) and \((2,-16)\).</span> \(\big(f(2)=16-32=-16\big)\)</p>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 3</span>Trap 1: \(f''=0\) but no inflection point</div>
+        <p>\(f(x)=x^4\). \(f''=12x^2=0\Rightarrow x=0\). But \(12x^2\ge0\) on both sides: <b>no sign change</b>.</p>
+        <p><span class="answer">Concave up on \(\mathbb R\); no inflection point.</span> \(f''(c)=0\) is only a <i>candidate</i>.</p>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 4</span>Trap 2: inflection point where \(f''\) does not exist</div>
+        <p>\(f(x)=\sqrt[3]{x}=x^{1/3}\). \(f'=\tfrac13x^{-2/3}\), \(f''=-\tfrac29x^{-5/3}=\dfrac{-2}{9\,x^{5/3}}\). Never \(0\); undefined at \(x=0\).</p>
+        <p>\(x&lt;0\): \(f''&gt;0\) (up). \(x&gt;0\): \(f''&lt;0\) (down). Sign changes and \(f(0)=0\) exists.</p>
+        <p><span class="answer">Inflection point \((0,0)\)</span>, even though \(f''(0)\) does not exist.</p>
+      </div>
+      <div class="warn"><b>No inflection point where \(f\) is undefined.</b> \(f(x)=\dfrac1x\): \(f''=\dfrac2{x^3}\) changes sign at \(0\), but \(0\) is not in the domain. Concave down on \((-\infty,0)\), up on \((0,\infty)\), no inflection point.</div>
+    </section>
+
+    <section class="card quiz" id="quiz42">
+      <span class="step-tag">Self-check</span>
+      <h3>4.2 quick quiz <span class="score" data-score></span></h3>
+    </section>
+    </div>
+
+    <!-- ===================================================== 4.3 ===================================================== -->
+    <div class="page" id="s43" data-title="4.3 Extrema of Functions">
+    <div class="sec-head">
+      <span class="badge">4.3</span>
+      <div>
+        <h2>Extrema of Functions</h2>
+        <p>The highest and lowest points: where they can be, and how to prove which is which.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <span class="step-tag">The words</span>
+      <h3>Local versus absolute</h3>
+      <canvas class="plot" id="extDiagram"></canvas>
+      <p class="plot-caption">\(f(x)=x^3-3x\) on \([-1.8,\ 2.3]\).</p>
+      <div class="grid2">
+        <div class="box"><h4>Local (relative) max / min</h4>Higher / lower than every point <b>nearby</b>. A hilltop or a valley floor. Here: local max at \(x=-1\), local min at \(x=1\).</div>
+        <div class="box"><h4>Absolute (global) max / min</h4>Highest / lowest value on the <b>whole</b> domain or interval. Here: absolute max at the endpoint \(x=2.3\), absolute min at \(x=1\).</div>
+      </div>
+      <div class="note"><b>The hilltop at \(x=-1\) is a local max but not the absolute max:</b> the curve climbs higher near the right endpoint. And the value is the \(y\), the location is the \(x\): "the maximum <b>value</b> is \(2\), attained <b>at</b> \(x=-1\)".</div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">The theorems</span>
+      <h3>Where extrema can hide</h3>
+      <div class="grid2">
+        <div class="box rule"><div class="num">Extreme Value Theorem</div>If \(f\) is <b>continuous</b> on a <b>closed</b> interval \([a,b]\), then \(f\) has an absolute max and an absolute min on \([a,b]\).<div class="say">Both conditions matter: \(\frac1x\) on \([-1,1]\) is not continuous; \(x\) on \((0,1)\) is not closed. Neither has a max.</div></div>
+        <div class="box rule"><div class="num">Fermat's Theorem</div>If \(f\) has a local extremum at \(c\) and \(f'(c)\) exists, then \(f'(c)=0\).<div class="say">So local extrema only happen at critical numbers. But the converse is false: \(x^3\) has \(f'(0)=0\) and no extremum.</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">See it</span>
+      <h3>The closed interval method</h3>
+      <p>On \([a,b]\) the absolute max and min can only be at an <b>endpoint</b> or a <b>critical number inside</b>. Move the endpoints of the interval for \(f(x)=x^3-3x^2\) (critical numbers \(0\) and \(2\)) and watch the winners change.</p>
+      <div class="controls">
+        <label>\(a\) <input type="range" id="ciA" min="-1.5" max="3.2" step="0.05" value="-1"><span class="val" id="ciAVal"></span></label>
+        <label>\(b\) <input type="range" id="ciB" min="-1.2" max="3.5" step="0.05" value="3"><span class="val" id="ciBVal"></span></label>
+      </div>
+      <canvas class="plot" id="ciCanvas"></canvas>
+      <div class="legend">
+        <span><i class="sw tan"></i> absolute max</span>
+        <span><i class="sw d"></i> absolute min</span>
+        <span>● other candidates</span>
+      </div>
+      <div class="readout" id="ciOut"></div>
+      <div class="formula">
+        <div class="name">Closed interval method</div>
+        1. Find the critical numbers of \(f\) <b>inside</b> \((a,b)\).&nbsp; 2. Compute \(f\) at each of them and at \(a\) and \(b\).&nbsp; 3. Largest value = absolute max; smallest = absolute min.
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">Local extrema</span>
+      <h3>The two tests</h3>
+      <div class="grid2">
+        <div class="box rule"><div class="num">First derivative test</div>At a critical number \(c\), look at the sign of \(f'\) on each side:
+          <ul style="margin:6px 0 0;padding-left:1.2em">
+            <li>\(+\ \to\ -\): <b>local max</b> ↗↘</li>
+            <li>\(-\ \to\ +\): <b>local min</b> ↘↗</li>
+            <li>no change: <b>no extremum</b></li>
+          </ul>
+          <div class="say">Always works. It is just the 4.1 sign chart, read at each critical number.</div></div>
+        <div class="box rule"><div class="num">Second derivative test</div>If \(f'(c)=0\):
+          <ul style="margin:6px 0 0;padding-left:1.2em">
+            <li>\(f''(c)&lt;0\): <b>local max</b> (cap ∩)</li>
+            <li>\(f''(c)&gt;0\): <b>local min</b> (cup ∪)</li>
+            <li>\(f''(c)=0\): <b>test fails</b>, use the first test</li>
+          </ul>
+          <div class="say">Fast, but only for \(f'(c)=0\), and it can fail.</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">Worked examples</span>
+      <h3>One of each</h3>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 1</span>Closed interval method</div>
+        <p>Absolute extrema of \(f(x)=x^3-3x^2\) on \([-1,3]\). \(f'=3x^2-6x=3x(x-2)=0\Rightarrow x=0,\ 2\) (both inside).</p>
+        <div class="table-scroll">
+          <table class="t">
+            <thead><tr><th>\(x\)</th><th>\(-1\) (end)</th><th>\(0\)</th><th>\(2\)</th><th>\(3\) (end)</th></tr></thead>
+            <tbody><tr><td>\(f(x)\)</td><td>\(-4\)</td><td>\(0\)</td><td>\(-4\)</td><td>\(0\)</td></tr></tbody>
+          </table>
+        </div>
+        <p><span class="answer">Absolute max \(0\) at \(x=0\) and \(x=3\); absolute min \(-4\) at \(x=-1\) and \(x=2\).</span> Ties are allowed.</p>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 2</span>First derivative test</div>
+        <p>\(f(x)=x^3-3x^2-9x+1\). From 4.1: \(f'\) goes \(+\to-\) at \(x=-1\) and \(-\to+\) at \(x=3\).</p>
+        <p><span class="answer">Local max \(f(-1)=6\); local min \(f(3)=-26\).</span></p>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 3</span>Second derivative test</div>
+        <p>\(f(x)=x^4-8x^2\). \(f'=4x^3-16x=4x(x-2)(x+2)=0\Rightarrow x=0,\pm2\). \(f''=12x^2-16\).</p>
+        <p>\(f''(0)=-16&lt;0\Rightarrow\) local max \(f(0)=0\). \(f''(\pm2)=32&gt;0\Rightarrow\) local min \(f(\pm2)=16-32=-16\).</p>
+        <p><span class="answer">Local max \((0,0)\); local min \((-2,-16)\) and \((2,-16)\).</span></p>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 4</span>Don't forget "\(f'\) does not exist"</div>
+        <p>Absolute extrema of \(f(x)=x-3x^{1/3}\) on \([-1,8]\). \(f'=1-x^{-2/3}=\dfrac{x^{2/3}-1}{x^{2/3}}\): zero at \(x=\pm1\), undefined at \(x=0\).</p>
+        <div class="table-scroll">
+          <table class="t">
+            <thead><tr><th>\(x\)</th><th>\(-1\) (end, crit)</th><th>\(0\)</th><th>\(1\)</th><th>\(8\) (end)</th></tr></thead>
+            <tbody><tr><td>\(f(x)\)</td><td>\(2\)</td><td>\(0\)</td><td>\(-2\)</td><td>\(8-6=2\)</td></tr></tbody>
+          </table>
+        </div>
+        <p><span class="answer">Absolute max \(2\) at \(x=-1\) and \(x=8\); absolute min \(-2\) at \(x=1\).</span></p>
+      </div>
+      <div class="warn"><b>Exam traps:</b> using a critical number that lies <b>outside</b> \([a,b]\); forgetting the endpoints; giving the \(x\) when the question asks for the max <b>value</b>; using the second derivative test when \(f''(c)=0\).</div>
+    </section>
+
+    <section class="card quiz" id="quiz43">
+      <span class="step-tag">Self-check</span>
+      <h3>4.3 quick quiz <span class="score" data-score></span></h3>
+    </section>
+    </div>
+
+    <!-- ===================================================== 4.4 ===================================================== -->
+    <div class="page" id="s44" data-title="4.4 Curve Sketching">
+    <div class="sec-head">
+      <span class="badge">4.4</span>
+      <div>
+        <h2>Curve Sketching</h2>
+        <p>Everything from 4.1 to 4.3, plus asymptotes, in one checklist.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <span class="step-tag">The checklist</span>
+      <h3>Go through it in order</h3>
+      <div class="grid4">
+        <div class="box rule"><div class="num">A · Domain</div>Where is \(f\) defined? Note any gaps.</div>
+        <div class="box rule"><div class="num">B · Intercepts</div>\(y\)-int: \(f(0)\). \(x\)-ints: solve \(f(x)=0\) (if easy).</div>
+        <div class="box rule"><div class="num">C · Symmetry</div>\(f(-x)=f(x)\): even, symmetric about the \(y\)-axis. \(f(-x)=-f(x)\): odd, about the origin.</div>
+        <div class="box rule"><div class="num">D · Asymptotes</div><b>Vertical:</b> \(x=a\) where \(f\to\pm\infty\). <b>Horizontal:</b> \(y=\lim_{x\to\pm\infty}f(x)\).</div>
+        <div class="box rule"><div class="num">E · \(f'\)</div>Increasing / decreasing intervals (4.1).</div>
+        <div class="box rule"><div class="num">F · Extrema</div>Local max and min with the first or second derivative test (4.3).</div>
+        <div class="box rule"><div class="num">G · \(f''\)</div>Concavity and inflection points (4.2).</div>
+        <div class="box rule"><div class="num">H · Sketch</div>Plot the key points, draw asymptotes dashed, join with the right shape.</div>
+      </div>
+      <h4 style="margin-top:16px">Asymptotes of a rational function \(\dfrac{p(x)}{q(x)}\)</h4>
+      <div class="grid3">
+        <div class="box"><b>Vertical:</b> zeros of \(q\) that do <b>not</b> cancel. If a factor cancels, it is a <b>hole</b>, not an asymptote.</div>
+        <div class="box"><b>Horizontal:</b> compare degrees. Top &lt; bottom: \(y=0\). Equal: \(y=\) ratio of leading coefficients. Top &gt; bottom: none.</div>
+        <div class="box"><b>Example:</b> \(\dfrac{x-2}{x^2-4}=\dfrac{1}{x+2}\) for \(x\neq2\): vertical asymptote \(x=-2\) only, hole at \(x=2\), horizontal \(y=0\).</div>
+      </div>
+      <h4 style="margin-top:16px">The four shapes</h4>
+      <svg class="diagram" viewBox="0 0 760 150" role="img" aria-label="Four arcs: increasing and concave up, increasing and concave down, decreasing and concave up, decreasing and concave down.">
+        <path d="M30,120 Q130,120 170,30" style="fill:none;stroke:var(--c-f);stroke-width:4"/>
+        <path d="M220,120 Q260,30 360,30" style="fill:none;stroke:var(--c-sec);stroke-width:4"/>
+        <path d="M410,30 Q450,120 550,120" style="fill:none;stroke:var(--c-f);stroke-width:4"/>
+        <path d="M600,30 Q700,30 740,120" style="fill:none;stroke:var(--c-sec);stroke-width:4"/>
+        <text x="100" y="145" text-anchor="middle">f′ &gt; 0, f″ &gt; 0</text>
+        <text x="290" y="145" text-anchor="middle">f′ &gt; 0, f″ &lt; 0</text>
+        <text x="480" y="145" text-anchor="middle">f′ &lt; 0, f″ &gt; 0</text>
+        <text x="670" y="145" text-anchor="middle">f′ &lt; 0, f″ &lt; 0</text>
+      </svg>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">Build it</span>
+      <h3>Sketch \(f(x)=x^4-4x^3\) one layer at a time</h3>
+      <div class="controls">
+        <button class="btn primary" id="skNext">Next step →</button>
+        <button class="btn" id="skReset">Start again</button>
+        <span class="val" id="skStep" style="min-width:auto"></span>
+      </div>
+      <canvas class="plot" id="skCanvas"></canvas>
+      <div class="readout" id="skText"></div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">Worked example</span>
+      <h3>A rational function with asymptotes</h3>
+      <div class="two-col">
+        <div>
+          <p>\(f(x)=\dfrac{2x^2}{x^2-1}\)</p>
+          <p><b>A.</b> Domain: \(x\neq\pm1\).<br>
+          <b>B.</b> Intercepts: \((0,0)\) only.<br>
+          <b>C.</b> \(f(-x)=f(x)\): even, symmetric about the \(y\)-axis.<br>
+          <b>D.</b> Vertical asymptotes \(x=\pm1\); horizontal \(y=2\) (equal degrees, \(\tfrac21\)).<br>
+          <b>E.</b> \(f'(x)=\dfrac{4x(x^2-1)-2x^2\cdot2x}{(x^2-1)^2}=\dfrac{-4x}{(x^2-1)^2}\).<br>
+          Increasing on \((-\infty,-1)\) and \((-1,0]\); decreasing on \([0,1)\) and \((1,\infty)\).<br>
+          <b>F.</b> Local max \(f(0)=0\).<br>
+          <b>G.</b> \(f''(x)=\dfrac{12x^2+4}{(x^2-1)^3}\). Top always \(&gt;0\), so the sign comes from \(x^2-1\): concave up for \(|x|&gt;1\), down for \(|x|&lt;1\). No inflection point (\(\pm1\) not in the domain).</p>
+        </div>
+        <div>
+          <canvas class="plot" id="ratCanvas"></canvas>
+          <p class="plot-caption">Dashed: the asymptotes \(x=\pm1\) and \(y=2\).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card quiz" id="quiz44">
+      <span class="step-tag">Self-check</span>
+      <h3>4.4 quick quiz <span class="score" data-score></span></h3>
+    </section>
+    </div>
+
+    <!-- ===================================================== 4.5 ===================================================== -->
+    <div class="page" id="s45" data-title="4.5 Optimization">
+    <div class="sec-head">
+      <span class="badge">4.5</span>
+      <div>
+        <h2>Optimization Problems</h2>
+        <p>Word problems that ask for the biggest or smallest possible value.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <span class="step-tag">The method</span>
+      <h3>Six steps</h3>
+      <div class="grid3">
+        <div class="box rule"><div class="num">1 · Draw</div>A picture with letters for every length.</div>
+        <div class="box rule"><div class="num">2 · Objective</div>Write the formula for the thing to max / min (area, volume, cost, distance…).</div>
+        <div class="box rule"><div class="num">3 · Constraint</div>Use the given fact (perimeter, total fence, fixed volume…) to write one variable in terms of the other.</div>
+        <div class="box rule"><div class="num">4 · One variable</div>Substitute so the objective has <b>one</b> variable. Write its <b>domain</b>.</div>
+        <div class="box rule"><div class="num">5 · Derivative</div>Set the derivative \(=0\), solve, keep the solutions in the domain.</div>
+        <div class="box rule"><div class="num">6 · Check &amp; answer</div>Prove it is a max / min (endpoints, or first / second derivative test). Answer exactly what was asked, with units.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">See it</span>
+      <h3>The open box</h3>
+      <p>Cut a square of side \(x\) from each corner of a \(12\times12\) sheet and fold up the sides. Small \(x\): a flat tray. Big \(x\): a tall, thin tower. Somewhere in between the volume is biggest.</p>
+      <div class="controls">
+        <label>Cut size \(x\) <input type="range" id="boxX" min="0.1" max="5.9" step="0.05" value="1"><span class="val" id="boxXVal"></span></label>
+      </div>
+      <div class="two-col">
+        <div><canvas class="plot" id="sheetCanvas"></canvas><p class="plot-caption">The sheet: cut the red corners, fold along the dashed lines.</p></div>
+        <div><canvas class="plot" id="volCanvas"></canvas><p class="plot-caption">\(V(x)=x(12-2x)^2\) for \(0&lt;x&lt;6\).</p></div>
+      </div>
+      <div class="readout" id="boxOut"></div>
+      <div class="example">
+        <div class="ex-title"><span class="tag">Solution</span>Maximise \(V(x)=x(12-2x)^2\), \(0&lt;x&lt;6\)</div>
+        <p>\(V'(x)=(12-2x)^2+x\cdot2(12-2x)(-2)=(12-2x)\big[(12-2x)-4x\big]=(12-2x)(12-6x)\).</p>
+        <p>\(V'=0\Rightarrow x=6\) (not in the domain) or \(x=2\). \(V'&gt;0\) for \(x&lt;2\), \(V'&lt;0\) for \(2&lt;x&lt;6\): maximum.</p>
+        <p><span class="answer">Cut \(x=2\): box \(8\times8\times2\), \(V=128\).</span></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="step-tag">Worked examples</span>
+      <h3>The classic exam problems</h3>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 1</span>Fence by a river</div>
+        <p>A farmer has \(2400\) m of fence to enclose a rectangle along a straight river (no fence on the river side). Maximise the area.</p>
+        <p>Sides \(x\) (two, perpendicular to the river) and \(y\) (parallel). Constraint: \(2x+y=2400\Rightarrow y=2400-2x\).</p>
+        <p>\(A(x)=x(2400-2x)=2400x-2x^2\), \(0\le x\le1200\). \(A'=2400-4x=0\Rightarrow x=600\). \(A''=-4&lt;0\): max.</p>
+        <p><span class="answer">\(600\) m by \(1200\) m; area \(720\,000\ \text{m}^2\).</span></p>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 2</span>Closest point on a curve</div>
+        <p>Find the point on \(y=\sqrt x\) closest to \((3,0)\).</p>
+        <p>Minimise the <b>square</b> of the distance (same minimum, no root): \(D(x)=(x-3)^2+(\sqrt x)^2=(x-3)^2+x\).</p>
+        <p>\(D'=2(x-3)+1=0\Rightarrow x=\tfrac52\). \(D''=2&gt;0\): min.</p>
+        <p><span class="answer">\(\Big(\tfrac52,\ \sqrt{\tfrac52}\Big)\)</span>; the shortest distance is \(\sqrt{D(\tfrac52)}=\sqrt{\tfrac14+\tfrac52}=\dfrac{\sqrt{11}}2\).</p>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 3</span>Cheapest can</div>
+        <p>A closed cylinder must hold \(1000\ \text{cm}^3\). Find the radius that uses the least material.</p>
+        <p>Constraint: \(\pi r^2h=1000\Rightarrow h=\dfrac{1000}{\pi r^2}\). Surface: \(S=2\pi r^2+2\pi rh=2\pi r^2+\dfrac{2000}{r}\), \(r&gt;0\).</p>
+        <p>\(S'=4\pi r-\dfrac{2000}{r^2}=0\Rightarrow r^3=\dfrac{500}{\pi}\). \(S''=4\pi+\dfrac{4000}{r^3}&gt;0\): min.</p>
+        <p><span class="answer">\(r=\sqrt[3]{500/\pi}\approx5.42\) cm, and then \(h=2r\approx10.84\) cm.</span></p>
+      </div>
+
+      <div class="example">
+        <div class="ex-title"><span class="tag">Example 4</span>Numbers</div>
+        <p>Find two positive numbers with product \(100\) whose sum is as small as possible.</p>
+        <p>\(xy=100\Rightarrow y=\tfrac{100}x\). \(S(x)=x+\dfrac{100}x\), \(x&gt;0\). \(S'=1-\dfrac{100}{x^2}=0\Rightarrow x=10\). \(S''=\dfrac{200}{x^3}&gt;0\): min.</p>
+        <p><span class="answer">\(10\) and \(10\); minimum sum \(20\).</span></p>
+      </div>
+      <div class="warn"><b>Exam traps:</b> keeping a solution outside the domain (like \(x=6\) for the box); not proving it is a max or min; answering with \(x\) when the question asks for the area, or forgetting units.</div>
+    </section>
+
+    <section class="card quiz" id="quiz45">
+      <span class="step-tag">Self-check</span>
+      <h3>4.5 quick quiz <span class="score" data-score></span></h3>
+    </section>
+    </div>
+
+    <!-- ===================================================== Cheat sheet ===================================================== -->
+    <div class="page" id="cheat" data-title="Cheat sheet">
+    <div class="sec-head">
+      <span class="badge">★</span>
+      <div>
+        <h2>One-page cheat sheet</h2>
+        <p>Everything from 4.1–4.5 in one place. Print-friendly.</p>
+      </div>
+    </div>
+    <section class="card">
+      <div class="cheat">
+        <div><div class="lbl">Critical number</div>\(c\) in domain, \(f'(c)=0\) or \(f'(c)\) does not exist</div>
+        <div><div class="lbl">Increasing / decreasing</div>\(f'&gt;0\Rightarrow\) ↗ &nbsp;&nbsp; \(f'&lt;0\Rightarrow\) ↘</div>
+        <div><div class="lbl">Sign chart</div>cut at critical numbers and domain gaps; test one \(x\) per interval</div>
+        <div><div class="lbl">Concavity</div>\(f''&gt;0\): up ∪ &nbsp;&nbsp; \(f''&lt;0\): down ∩</div>
+        <div><div class="lbl">Inflection point</div>\(f''\) changes sign <b>and</b> \(f(c)\) defined; give \(\big(c,f(c)\big)\)</div>
+        <div><div class="lbl">Traps</div>\(x^4\): \(f''(0)=0\), no IP. &nbsp;\(\sqrt[3]x\): IP where \(f''\) undefined</div>
+        <div><div class="lbl">Extreme Value Theorem</div>continuous on closed \([a,b]\Rightarrow\) abs max and min exist</div>
+        <div><div class="lbl">Fermat</div>local extremum at \(c\), \(f'(c)\) exists \(\Rightarrow f'(c)=0\)</div>
+        <div><div class="lbl">Closed interval method</div>compare \(f\) at critical numbers inside and at both endpoints</div>
+        <div><div class="lbl">First derivative test</div>\(+\to-\): local max; \(-\to+\): local min; no change: none</div>
+        <div><div class="lbl">Second derivative test</div>\(f'(c)=0\): \(f''(c)&lt;0\) max, \(&gt;0\) min, \(=0\) fails</div>
+        <div><div class="lbl">Symmetry</div>\(f(-x)=f(x)\): even (\(y\)-axis); \(f(-x)=-f(x)\): odd (origin)</div>
+        <div><div class="lbl">Vertical asymptote</div>denominator \(=0\), factor does not cancel</div>
+        <div><div class="lbl">Horizontal asymptote</div>\(\deg p&lt;\deg q\): \(y=0\); equal: ratio of leading coefficients</div>
+        <div><div class="lbl">Sketch checklist</div>domain, intercepts, symmetry, asymptotes, \(f'\), extrema, \(f''\), sketch</div>
+        <div><div class="lbl">Optimization</div>draw, objective, constraint, one variable + domain, \(f'=0\), check, answer</div>
+        <div><div class="lbl">Distance trick</div>minimise \(D^2\) instead of \(D\): same \(x\), no square root</div>
+        <div><div class="lbl">Classic answers</div>fixed perimeter → square; box from \(12\times12\) → cut \(2\)</div>
+      </div>
+      <p class="small muted" style="margin-top:12px">Syllabus practice: 4.1 Examples 1, 2, 3, 8, 9 and Self Learning Test p. 276 &bull; 4.2 Self Learning Test pp. 307–308 (except 8, 9, 10) &bull; 4.3 Lab_14 &bull; 4.4 Examples 1–4 &bull; 4.5 Self Learning Test pp. 324–326 (except 9).</p>
+    </section>
+    </div>
+
+    <footer>Math 101 Differential Calculus &bull; Chapter 4 visual guide &bull; <a href="index.html">Home</a> &bull; <a href="chapter3_derivatives.html">Chapter 3</a> &bull; <a href="mock_exams.html">Full Mock Exams</a> &bull; <a href="math101_practice.html">Quick Drills</a></footer>
+  </main>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const PI = Math.PI;
+    const KATEX_OPTS = { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false };
+    const views = [];
+    function register(draw) { views.push(draw); draw(); }
+    function redrawAll() { views.forEach(d => d()); }
+    function toggleTheme() {
+      const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+      try { localStorage.setItem('math101-theme', t); } catch (e) {}
+      redrawAll();
+    }
+    let resizeQueued = false;
+    window.addEventListener('resize', () => {
+      if (resizeQueued) return;
+      resizeQueued = true;
+      requestAnimationFrame(() => { resizeQueued = false; redrawAll(); });
+    });
+
+    // Numbers: TeX-friendly (fmt) and text with a real minus sign (fmtT).
+    function fmt(v, d = 3) {
+      if (!isFinite(v)) return '\\text{undefined}';
+      let s = String(+v.toFixed(d));
+      return s === '-0' ? '0' : s;
+    }
+    const fmtT = (v, d = 3) => isFinite(v) ? fmt(v, d).replace('-', '−') : 'undefined';
+    const tex = (el, s) => katex.render(s, el, { throwOnError: false });
+
+    function niceStep(span, target) {
+      const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+      return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+    }
+    function piLabel(k) { // k = multiple of π/2
+      if (k === 0) return '0';
+      const s = k < 0 ? '−' : '', a = Math.abs(k);
+      if (a % 2 === 0) return s + (a === 2 ? '' : a / 2) + 'π';
+      return s + (a === 1 ? '' : a) + 'π/2';
+    }
+
+    // A small canvas plotter in world coordinates, theme-aware and sharp on high-DPI screens.
+    class Plot {
+      constructor(canvas, opts = {}) {
+        this.c = canvas;
+        this.ctx = canvas.getContext('2d');
+        Object.assign(this, { aspect: 0.6, labels: true, piTicks: false }, opts);
+      }
+      view(xmin, xmax, ymin, ymax) { Object.assign(this, { xmin, xmax, ymin, ymax }); return this; }
+      begin() {
+        const dpr = window.devicePixelRatio || 1, w = this.c.clientWidth || 300, h = Math.round(w * this.aspect);
+        if (this.c.width !== Math.round(w * dpr) || this.c.height !== Math.round(h * dpr)) {
+          this.c.width = Math.round(w * dpr);
+          this.c.height = Math.round(h * dpr);
+        }
+        this.c.style.height = h + 'px';
+        this.w = w; this.h = h;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.ctx.clearRect(0, 0, w, h);
+        this.grid();
+        return this;
+      }
+      X(x) { return (x - this.xmin) / (this.xmax - this.xmin) * this.w; }
+      Y(y) { return this.h - (y - this.ymin) / (this.ymax - this.ymin) * this.h; }
+      grid() {
+        const { ctx, w, h } = this;
+        const xs = this.piTicks ? PI / 2 : niceStep(this.xmax - this.xmin, Math.max(4, w / 70));
+        const ys = niceStep(this.ymax - this.ymin, Math.max(3, h / 45));
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = css('--grid');
+        ctx.beginPath();
+        const xi0 = Math.ceil(this.xmin / xs), xi1 = Math.floor(this.xmax / xs);
+        const yi0 = Math.ceil(this.ymin / ys), yi1 = Math.floor(this.ymax / ys);
+        for (let i = xi0; i <= xi1; i++) { const px = Math.round(this.X(i * xs)) + .5; ctx.moveTo(px, 0); ctx.lineTo(px, h); }
+        for (let i = yi0; i <= yi1; i++) { const py = Math.round(this.Y(i * ys)) + .5; ctx.moveTo(0, py); ctx.lineTo(w, py); }
+        ctx.stroke();
+        ctx.strokeStyle = css('--axis');
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        if (this.xmin < 0 && this.xmax > 0) { const px = Math.round(this.X(0)) + .5; ctx.moveTo(px, 0); ctx.lineTo(px, h); }
+        if (this.ymin < 0 && this.ymax > 0) { const py = Math.round(this.Y(0)) + .5; ctx.moveTo(0, py); ctx.lineTo(w, py); }
+        ctx.stroke();
+        if (!this.labels) return;
+        ctx.fillStyle = css('--muted');
+        ctx.font = '11px system-ui, sans-serif';
+        const dx = Math.max(0, -Math.floor(Math.log10(xs) + 1e-9)), dy = Math.max(0, -Math.floor(Math.log10(ys) + 1e-9));
+        const ay = Math.min(Math.max(this.Y(0) + 3, 2), h - 14);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for (let i = xi0; i <= xi1; i++) {
+          if (i === 0) continue;
+          const lab = this.piTicks ? piLabel(i) : (i * xs).toFixed(dx).replace('-', '−');
+          ctx.fillText(lab, this.X(i * xs), ay);
+        }
+        const ax = this.X(0);
+        const left = ax > 30 && ax < w;
+        ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle';
+        for (let i = yi0; i <= yi1; i++) {
+          if (i === 0) continue;
+          const py = this.Y(i * ys);
+          if (py < 8 || py > h - 8) continue;
+          ctx.fillText((i * ys).toFixed(dy).replace('-', '−'), left ? Math.min(ax, w) - 4 : 4, py);
+        }
+      }
+      curve(f, color, { lw = 2.5, dash = null, from = this.xmin, to = this.xmax, breaks = [] } = {}) {
+        const { ctx } = this;
+        ctx.save();
+        ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.setLineDash(dash || []);
+        ctx.beginPath();
+        const n = Math.max(2, Math.ceil(Math.abs(this.X(to) - this.X(from)) * 2));
+        let pen = false, px = 0, ppy = 0;
+        for (let i = 0; i <= n; i++) {
+          const x = from + (to - from) * i / n, y = f(x);
+          if (!isFinite(y)) { pen = false; px = x; continue; }
+          if (pen && breaks.some(b => (b - px) * (b - x) <= 0)) pen = false;
+          const py = this.Y(y);
+          if (pen && Math.abs(py - ppy) > this.h * 1.5) pen = false;
+          const cy = Math.max(-this.h, Math.min(2 * this.h, py));
+          if (pen) ctx.lineTo(this.X(x), cy); else ctx.moveTo(this.X(x), cy);
+          pen = true; px = x; ppy = py;
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      line(x1, y1, x2, y2, color, { lw = 2, dash = null } = {}) {
+        const { ctx } = this;
+        ctx.save();
+        ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(this.X(x1), this.Y(y1)); ctx.lineTo(this.X(x2), this.Y(y2)); ctx.stroke();
+        ctx.restore();
+      }
+      lineSlope(x0, y0, m, color, opts) { // an infinite line through (x0, y0) with slope m
+        this.line(this.xmin, y0 + m * (this.xmin - x0), this.xmax, y0 + m * (this.xmax - x0), color, opts);
+      }
+      segSlope(x0, y0, m, len, color, opts) { // a line segment of fixed on-screen length
+        const sx = this.w / (this.xmax - this.xmin), sy = this.h / (this.ymax - this.ymin);
+        const vx = 1, vy = m * sy / sx, n = Math.hypot(vx, vy), d = len / 2 / n / sx;
+        this.line(x0 - d, y0 - m * d, x0 + d, y0 + m * d, color, opts);
+      }
+      dot(x, y, color, { r = 5, open = false } = {}) {
+        const { ctx } = this;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(this.X(x), this.Y(y), r, 0, 2 * PI);
+        ctx.fillStyle = open ? css('--plot-bg') : color; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = open ? color : css('--plot-bg'); ctx.stroke();
+        ctx.restore();
+      }
+      label(text, x, y, color, { dx = 0, dy = 0, align = 'left', size = 13 } = {}) {
+        const { ctx } = this;
+        ctx.save();
+        ctx.font = `700 ${size}px system-ui, sans-serif`;
+        ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+        ctx.fillText(text, this.X(x) + dx, this.Y(y) + dy);
+        ctx.restore();
+      }
+      poly(pts, fill) {
+        const { ctx } = this;
+        ctx.save(); ctx.fillStyle = fill; ctx.beginPath();
+        pts.forEach(([x, y], i) => i ? ctx.lineTo(this.X(x), this.Y(y)) : ctx.moveTo(this.X(x), this.Y(y)));
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+    }
+
+    // Chip groups: one pressed at a time.
+    function chips(container, onPick) {
+      container.addEventListener('click', e => {
+        const b = e.target.closest('.chip');
+        if (!b) return;
+        container.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+        onPick(b.dataset.k);
+      });
+    }
+    function animate(ms, step, done) {
+      const t0 = performance.now();
+      let stop = false;
+      (function tick(now) {
+        if (stop) return;
+        const t = Math.min(1, (now - t0) / ms);
+        step(t);
+        if (t < 1) requestAnimationFrame(tick); else if (done) done();
+      })(t0);
+      return () => { stop = true; };
+    }
+
+    // A parametric curve (x(t), y(t)), used for the folium and for inverse graphs.
+    function param(P, fx, fy, t0, t1, color, { lw = 2.5, dash = null, n = 800 } = {}) {
+      const { ctx } = P;
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const t = t0 + (t1 - t0) * i / n;
+        const px = Math.max(-P.w, Math.min(2 * P.w, P.X(fx(t)))), py = Math.max(-P.h, Math.min(2 * P.h, P.Y(fy(t))));
+        if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    const piText = x => { // a slider value in radians, as a friendly label
+      const k = x / PI;
+      return Math.abs(k * 2 - Math.round(k * 2)) < 0.01 ? piLabel(Math.round(k * 2)) : fmtT(x, 2);
+    };
+
+
+    // Draw y = f(x) in short pieces, coloured by the sign of s(x) (f' for direction, f'' for bending).
+    function signCurve(P, f, s, colPos, colNeg, { lw = 3.5, breaks = [], from = P.xmin, to = P.xmax } = {}) {
+      const { ctx } = P, n = Math.ceil(Math.abs(P.X(to) - P.X(from)) * 1.5);
+      ctx.save(); ctx.lineWidth = lw; ctx.lineCap = 'round';
+      let prev = null;
+      for (let i = 0; i <= n; i++) {
+        const x = from + (to - from) * i / n, y = f(x);
+        if (!isFinite(y) || (prev && breaks.some(b => (b - prev.x) * (b - x) <= 0))) { prev = null; continue; }
+        const pt = { x, px: P.X(x), py: Math.max(-P.h, Math.min(2 * P.h, P.Y(y))) };
+        if (prev && Math.abs(pt.py - prev.py) < P.h) {
+          const v = s((x + prev.x) / 2);
+          ctx.strokeStyle = v > 1e-9 ? colPos : v < -1e-9 ? colNeg : css('--muted');
+          ctx.beginPath(); ctx.moveTo(prev.px, prev.py); ctx.lineTo(pt.px, pt.py); ctx.stroke();
+        }
+        prev = pt;
+      }
+      ctx.restore();
+    }
+    // Shade between y = g(x) and the x-axis: one colour above, another below.
+    function signFill(P, g, colPos, colNeg, breaks = []) {
+      const n = Math.ceil(P.w / 2);
+      for (let i = 0; i < n; i++) {
+        const x0 = P.xmin + (P.xmax - P.xmin) * i / n, x1 = P.xmin + (P.xmax - P.xmin) * (i + 1) / n;
+        if (breaks.some(b => (b - x0) * (b - x1) <= 0)) continue;
+        const cl = y => Math.max(P.ymin, Math.min(P.ymax, y));
+        const y0 = g(x0), y1 = g(x1);
+        if (!isFinite(y0) || !isFinite(y1)) continue;
+        P.poly([[x0, 0], [x0, cl(y0)], [x1, cl(y1)], [x1, 0]], y0 + y1 > 0 ? colPos : colNeg);
+      }
+    }
+    const setRange = (inp, lo, hi, v) => { inp.min = lo; inp.max = hi; inp.value = v; };
+
+    // ---------- 4.1 Increasing / decreasing ----------
+    (function () {
+      const F = {
+        a: { f: x => x ** 3 - 3 * x * x - 9 * x + 1, d: x => 3 * x * x - 6 * x - 9, view: [-3, 5, -30, 13], dview: [-3, 5, -16, 40], x0: 0.5, crit: [-1, 3] },
+        b: { f: x => x + 4 / x, d: x => 1 - 4 / (x * x), view: [-6, 6, -10, 10], dview: [-6, 6, -5, 2], x0: 1, crit: [-2, 2], breaks: [0] },
+        c: { f: x => x ** 4 - 2 * x * x, d: x => 4 * x ** 3 - 4 * x, view: [-1.8, 1.8, -1.5, 3], dview: [-1.8, 1.8, -8, 8], x0: 0.5, crit: [-1, 0, 1] },
+        d: { f: x => x + 2 * Math.cos(x), d: x => 1 - 2 * Math.sin(x), view: [0, 2 * PI, -0.5, 8.8], dview: [0, 2 * PI, -1.5, 3.5], x0: 1.5, crit: [PI / 6, 5 * PI / 6], pi: true },
+      };
+      let k = 'a';
+      const xs = $('#incX'), out = $('#incOut');
+      function draw() {
+        const g = F[k], br = g.breaks || [];
+        let x = +xs.value;
+        if (br.some(b => Math.abs(x - b) < 0.05)) x = br[0] + 0.05;
+        $('#incXVal').textContent = g.pi ? piText(x) : fmtT(x, 2);
+        const up = css('--c-d'), down = css('--c-tan');
+        const P = new Plot($('#incCanvas'), { aspect: 0.5, piTicks: !!g.pi }).view(...g.view).begin();
+        br.forEach(b => P.line(b, P.ymin, b, P.ymax, css('--axis'), { lw: 1.5, dash: [5, 5] }));
+        signCurve(P, g.f, g.d, up, down, { breaks: br });
+        g.crit.forEach(c => P.dot(c, g.f(c), css('--fg'), { r: 4.5 }));
+        const y = g.f(x), m = g.d(x), col = m > 0 ? up : m < 0 ? down : css('--muted');
+        P.segSlope(x, y, m, 130, css('--fg'), { lw: 2 });
+        P.dot(x, y, col, { r: 6 });
+        const D = new Plot($('#incDCanvas'), { aspect: 0.32, piTicks: !!g.pi }).view(...g.dview).begin();
+        signFill(D, g.d, css('--c-d-soft'), css('--c-tan-soft'), br);
+        D.curve(g.d, css('--fg'), { lw: 2, breaks: br });
+        g.crit.forEach(c => D.dot(c, 0, css('--fg'), { r: 4.5 }));
+        D.line(x, D.ymin, x, D.ymax, css('--muted'), { lw: 1, dash: [4, 4] });
+        if (isFinite(m)) D.dot(x, Math.max(D.ymin, Math.min(D.ymax, m)), col, { r: 5 });
+        D.label("f′(x)", D.xmin, D.ymax, css('--muted'), { dx: 6, dy: 10, size: 12 });
+        const word = m > 1e-9 ? '<b class="c-d">increasing ↗</b>' : m < -1e-9 ? '<b class="c-tan">decreasing ↘</b>' : '<b>flat: critical number</b>';
+        out.innerHTML = `<div class="row">x = ${g.pi ? piText(x) : fmtT(x, 2)} &nbsp; f(x) = ${fmtT(y, 2)} &nbsp; f′(x) = ${fmtT(m, 2)}</div><div class="row">f′ is ${m > 1e-9 ? 'positive' : m < -1e-9 ? 'negative' : 'zero'}, so f is ${word} here.</div>`;
+      }
+      chips($('#incChips'), key => { k = key; const g = F[k]; setRange(xs, g.view[0], g.view[1], g.x0); draw(); });
+      xs.addEventListener('input', draw);
+      register(draw);
+    })();
+
+    // ---------- 4.2 Concavity ----------
+    (function () {
+      const F = {
+        a: { f: x => x ** 3 - 3 * x * x + 1, d: x => 3 * x * x - 6 * x, dd: x => 6 * x - 6, view: [-1.5, 3.5, -4.5, 3], x0: -0.3, ips: [1] },
+        b: { f: x => x ** 4 - 4 * x ** 3, d: x => 4 * x ** 3 - 12 * x * x, dd: x => 12 * x * x - 24 * x, view: [-1.5, 4.5, -32, 16], x0: 3, ips: [0, 2] },
+        c: { f: Math.sin, d: Math.cos, dd: x => -Math.sin(x), view: [0, 2 * PI, -1.6, 1.6], x0: 1, ips: [PI], pi: true },
+        d: { f: Math.cbrt, d: x => 1 / (3 * Math.cbrt(x * x)), dd: x => -2 / (9 * Math.cbrt(x ** 5)), view: [-3, 3, -2, 2], x0: -1, ips: [0] },
+      };
+      let k = 'a';
+      const xs = $('#ccX'), out = $('#ccOut');
+      function draw() {
+        const g = F[k], x = +xs.value;
+        $('#ccXVal').textContent = g.pi ? piText(x) : fmtT(x, 2);
+        const up = css('--c-f'), down = css('--c-sec');
+        const P = new Plot($('#ccCanvas'), { aspect: 0.55, piTicks: !!g.pi }).view(...g.view).begin();
+        signCurve(P, g.f, g.dd, up, down);
+        const y = g.f(x), m = g.d(x), s = g.dd(x);
+        if (isFinite(m)) P.lineSlope(x, y, m, css('--c-tan'), { lw: 2 });
+        else P.line(x, P.ymin, x, P.ymax, css('--c-tan'), { lw: 2 });
+        g.ips.forEach(c => P.dot(c, g.f(c), css('--fg'), { r: 5 }));
+        P.dot(x, y, css('--c-tan'), { r: 6 });
+        const atIP = g.ips.some(c => Math.abs(c - x) < 0.02);
+        const what = atIP ? '<b>inflection point: the tangent line crosses the curve</b>'
+          : s > 0 ? '<b style="color:var(--c-f)">concave up ∪</b>: the tangent line is below the curve'
+          : '<b class="c-sec">concave down ∩</b>: the tangent line is above the curve';
+        out.innerHTML = `<div class="row">x = ${g.pi ? piText(x) : fmtT(x, 2)} &nbsp; f″(x) = ${atIP ? (isFinite(s) && Math.abs(s) < 1e3 ? '0' : 'undefined') : fmtT(s, 2)}</div><div class="row">${what}.</div>`;
+      }
+      chips($('#ccChips'), key => { k = key; const g = F[k]; setRange(xs, g.view[0], g.view[1], g.x0); draw(); });
+      xs.addEventListener('input', draw);
+      register(draw);
+    })();
+
+    // ---------- 4.3 Local vs absolute diagram ----------
+    register(() => {
+      const f = x => x ** 3 - 3 * x, a = -1.8, b = 2.3;
+      const P = new Plot($('#extDiagram'), { aspect: 0.5 }).view(-2.4, 2.9, -3.2, 6.6).begin();
+      P.curve(f, css('--muted'), { lw: 1.5, dash: [4, 5] });
+      P.curve(f, css('--c-f'), { lw: 3.5, from: a, to: b });
+      P.dot(a, f(a), css('--fg'), { r: 4.5 });
+      P.label('endpoint a', a, f(a), css('--muted'), { dx: 8, dy: 16, size: 12 });
+      P.dot(-1, 2, css('--c-sec'));
+      P.label('local max (−1, 2)', -1, 2, css('--c-sec'), { dy: -16, align: 'center', size: 12 });
+      P.dot(1, -2, css('--c-d'));
+      P.label('local AND absolute min (1, −2)', 1, -2, css('--c-d'), { dy: 16, align: 'center', size: 12 });
+      P.dot(b, f(b), css('--c-tan'));
+      P.label('absolute max at endpoint b', b, f(b), css('--c-tan'), { dx: -10, dy: -4, align: 'right', size: 12 });
+    });
+
+    // ---------- 4.3 Closed interval method ----------
+    (function () {
+      const f = x => x ** 3 - 3 * x * x, crit = [0, 2];
+      const A = $('#ciA'), B = $('#ciB'), out = $('#ciOut');
+      function fix(changed) {
+        if (+B.value - +A.value < 0.3) {
+          if (changed === A) B.value = Math.min(+B.max, +A.value + 0.3);
+          else A.value = Math.max(+A.min, +B.value - 0.3);
+          if (+B.value - +A.value < 0.3) { if (changed === A) A.value = +B.value - 0.3; else B.value = +A.value + 0.3; }
+        }
+      }
+      function draw() {
+        const a = +A.value, b = +B.value;
+        $('#ciAVal').textContent = fmtT(a, 2); $('#ciBVal').textContent = fmtT(b, 2);
+        const P = new Plot($('#ciCanvas'), { aspect: 0.55 }).view(-1.7, 3.7, -11.5, 7.5).begin();
+        P.curve(f, css('--muted'), { lw: 1.5, dash: [4, 5] });
+        P.curve(f, css('--c-f'), { lw: 3.5, from: a, to: b });
+        [a, b].forEach(x => P.line(x, P.ymin, x, P.ymax, css('--axis'), { lw: 1, dash: [3, 5] }));
+        const cands = [{ x: a, kind: 'endpoint a' }, ...crit.filter(c => c > a && c < b).map(c => ({ x: c, kind: 'critical number' })), { x: b, kind: 'endpoint b' }];
+        cands.forEach(c => c.y = f(c.x));
+        const hi = Math.max(...cands.map(c => c.y)), lo = Math.min(...cands.map(c => c.y));
+        cands.forEach(c => {
+          const isHi = Math.abs(c.y - hi) < 1e-9, isLo = Math.abs(c.y - lo) < 1e-9;
+          const col = isHi ? css('--c-tan') : isLo ? css('--c-d') : css('--fg');
+          P.dot(c.x, c.y, col, { r: isHi || isLo ? 6.5 : 4.5 });
+          if (isHi || isLo) P.label(fmtT(c.y, 2), c.x, c.y, col, { dy: isHi ? -14 : 15, align: 'center', size: 12 });
+          c.res = isHi ? '<b class="c-tan">absolute max</b>' : isLo ? '<b class="c-d">absolute min</b>' : '';
+        });
+        const skipped = crit.filter(c => !(c > a && c < b));
+        out.innerHTML = `<div class="table-scroll"><table class="t"><thead><tr><th>Candidate</th><th>x</th><th>f(x)</th><th></th></tr></thead><tbody>${cands.map(c => `<tr><td>${c.kind}</td><td>${fmtT(c.x, 2)}</td><td>${fmtT(c.y, 3)}</td><td>${c.res}</td></tr>`).join('')}</tbody></table></div>` +
+          (skipped.length ? `<div class="row small muted" style="margin-top:6px">Critical number${skipped.length > 1 ? 's' : ''} ${skipped.map(c => fmtT(c)).join(' and ')} ${skipped.length > 1 ? 'are' : 'is'} not inside (a, b), so ${skipped.length > 1 ? 'they do' : 'it does'} not count.</div>` : '');
+      }
+      A.addEventListener('input', () => { fix(A); draw(); });
+      B.addEventListener('input', () => { fix(B); draw(); });
+      register(draw);
+    })();
+
+    // ---------- 4.4 Sketch stepper ----------
+    (function () {
+      const f = x => x ** 4 - 4 * x ** 3;
+      const steps = [
+        String.raw`Press <b>Next step</b>. We will add one layer of information at a time, the way you do it on paper.`,
+        String.raw`<b>A–C. Domain, intercepts, symmetry.</b> Domain \(\mathbb R\). \(f(x)=x^3(x-4)=0\Rightarrow\) \(x\)-intercepts \(0\) and \(4\); \(y\)-intercept \(0\). \(f(-x)\neq\pm f(x)\): no symmetry. A polynomial has no asymptotes.`,
+        String.raw`<b>E–F. First derivative.</b> \(f'=4x^3-12x^2=4x^2(x-3)\). Critical numbers \(0,\ 3\). The factor \(x^2\ge0\), so the sign of \(f'\) is the sign of \(x-3\): decreasing on \((-\infty,3]\), increasing on \([3,\infty)\). Local min \(f(3)=-27\). At \(x=0\) the sign does not change: flat, but <b>not</b> an extremum.`,
+        String.raw`<b>G. Second derivative.</b> \(f''=12x^2-24x=12x(x-2)\). Concave up on \((-\infty,0)\), down on \((0,2)\), up on \((2,\infty)\). Inflection points \((0,0)\) and \((2,-16)\).`,
+        String.raw`<b>H. Sketch.</b> Join the points: falling and concave up, then falling and concave down through \((0,0)\) with a flat tangent, then concave up again through \((2,-16)\) down to the minimum \((3,-27)\), and up through \((4,0)\).`,
+      ];
+      let step = 0;
+      function draw() {
+        $('#skStep').textContent = `Step ${step} of ${steps.length - 1}`;
+        $('#skNext').disabled = step === steps.length - 1;
+        const P = new Plot($('#skCanvas'), { aspect: 0.55 }).view(-1.6, 5, -33, 18).begin();
+        const fg = css('--fg'), up = css('--c-f'), down = css('--c-sec');
+        if (step >= 2) {
+          const yb = 15;
+          P.line(P.xmin, yb, 3, yb, css('--c-tan'), { lw: 5 });
+          P.line(3, yb, P.xmax, yb, css('--c-d'), { lw: 5 });
+          P.label('↘ decreasing', 0.6, yb, css('--c-tan'), { dy: -11, size: 12 });
+          P.label('↗ increasing', 3.4, yb, css('--c-d'), { dy: -11, size: 12 });
+        }
+        if (step >= 3) {
+          const yc = 9.5;
+          P.line(P.xmin, yc, 0, yc, up, { lw: 5 });
+          P.line(0, yc, 2, yc, down, { lw: 5 });
+          P.line(2, yc, P.xmax, yc, up, { lw: 5 });
+          P.label('∪ up', -1.4, yc, up, { dy: -11, size: 12 });
+          P.label('∩ down', 0.55, yc, down, { dy: -11, size: 12 });
+          P.label('∪ up', 3.4, yc, up, { dy: -11, size: 12 });
+        }
+        if (step >= 4) signCurve(P, f, x => 12 * x * x - 24 * x, up, down, { lw: 3.5 });
+        if (step >= 1) {
+          P.dot(0, 0, fg); P.dot(4, 0, fg);
+          P.label('(0, 0)', 0, 0, fg, { dx: -8, dy: -12, align: 'right', size: 12 });
+          P.label('(4, 0)', 4, 0, fg, { dx: 8, dy: -12, size: 12 });
+        }
+        if (step >= 2) {
+          P.dot(3, -27, css('--c-d'), { r: 6 });
+          P.label('local min (3, −27)', 3, -27, css('--c-d'), { dx: 10, dy: 2, size: 12 });
+          P.segSlope(0, 0, 0, 60, fg, { lw: 2 });
+        }
+        if (step >= 3) {
+          P.dot(2, -16, down, { r: 6 });
+          P.label('IP (2, −16)', 2, -16, down, { dx: -10, dy: 0, align: 'right', size: 12 });
+          P.label('IP', 0, 0, down, { dx: 8, dy: 14, size: 12 });
+        }
+        const box = $('#skText');
+        box.innerHTML = steps[step];
+        renderMathInElement(box, KATEX_OPTS);
+      }
+      $('#skNext').addEventListener('click', () => { if (step < steps.length - 1) { step++; draw(); } });
+      $('#skReset').addEventListener('click', () => { step = 0; draw(); });
+      register(draw);
+    })();
+
+    // ---------- 4.4 Rational example ----------
+    register(() => {
+      const f = x => 2 * x * x / (x * x - 1);
+      const P = new Plot($('#ratCanvas'), { aspect: 0.85 }).view(-4, 4, -5, 7).begin();
+      const asy = css('--c-sec');
+      P.line(-1, P.ymin, -1, P.ymax, asy, { lw: 1.6, dash: [6, 5] });
+      P.line(1, P.ymin, 1, P.ymax, asy, { lw: 1.6, dash: [6, 5] });
+      P.line(P.xmin, 2, P.xmax, 2, asy, { lw: 1.6, dash: [6, 5] });
+      signCurve(P, f, x => (12 * x * x + 4) / (x * x - 1) ** 3, css('--c-f'), asy, { breaks: [-1, 1] });
+      P.dot(0, 0, css('--fg'));
+      P.label('local max (0, 0)', 0, 0, css('--fg'), { dx: 10, dy: -12, size: 12 });
+      P.label('y = 2', 3.9, 2, asy, { dy: -11, align: 'right', size: 12 });
+    });
+
+    // ---------- 4.5 Open box ----------
+    (function () {
+      const xs = $('#boxX'), V = x => x * (12 - 2 * x) ** 2;
+      function draw() {
+        const x = +xs.value, side = 12 - 2 * x;
+        $('#boxXVal').textContent = fmtT(x, 2);
+        const S = new Plot($('#sheetCanvas'), { aspect: 1, labels: false }).view(-1, 13, -1, 13).begin();
+        S.poly([[0, 0], [12, 0], [12, 12], [0, 12]], css('--c-f-soft'));
+        const sq = (x0, y0) => S.poly([[x0, y0], [x0 + x, y0], [x0 + x, y0 + x], [x0, y0 + x]], css('--c-tan-soft'));
+        sq(0, 0); sq(12 - x, 0); sq(0, 12 - x); sq(12 - x, 12 - x);
+        [[x, 0, x, 12], [12 - x, 0, 12 - x, 12], [0, x, 12, x], [0, 12 - x, 12, 12 - x]].forEach(([a, b, c, d]) => S.line(a, b, c, d, css('--muted'), { lw: 1.2, dash: [5, 4] }));
+        [[0, 0, 12, 0], [12, 0, 12, 12], [12, 12, 0, 12], [0, 12, 0, 0]].forEach(([a, b, c, d]) => S.line(a, b, c, d, css('--c-f'), { lw: 2 }));
+        S.label('x', x / 2, 12 - x / 2, css('--c-tan'), { align: 'center', size: 13 });
+        S.label(`base ${fmtT(side, 2)} × ${fmtT(side, 2)}`, 6, 6, css('--fg'), { align: 'center', size: 13 });
+        S.label('12', 6, -0.5, css('--muted'), { align: 'center', size: 12 });
+        const P = new Plot($('#volCanvas'), { aspect: 1 }).view(-0.4, 6.3, -12, 150).begin();
+        P.curve(V, css('--c-f'), { lw: 3, from: 0, to: 6 });
+        P.dot(2, 128, css('--c-d'), { r: 5 });
+        P.label('max (2, 128)', 2, 128, css('--c-d'), { dx: 10, dy: -8, size: 12 });
+        P.line(x, 0, x, V(x), css('--c-tan'), { lw: 1.5, dash: [4, 4] });
+        P.dot(x, V(x), css('--c-tan'), { r: 6 });
+        $('#boxOut').innerHTML = `<div class="row">cut x = ${fmtT(x, 2)} &nbsp; base = ${fmtT(side, 2)} × ${fmtT(side, 2)} &nbsp; height = ${fmtT(x, 2)}</div><div class="row">V = ${fmtT(x, 2)} · ${fmtT(side, 2)}² = <b>${fmtT(V(x), 2)}</b> ${Math.abs(x - 2) < 0.03 ? '<b class="c-d">← the maximum</b>' : x < 2 ? '(V′ &gt; 0: cutting more still helps)' : '(V′ &lt; 0: you cut too much)'}</div>`;
+      }
+      xs.addEventListener('input', draw);
+      register(draw);
+    })();
+
+    // ---------- Quizzes ----------
+    function quiz(section, items) {
+      const scoreEl = section.querySelector('[data-score]');
+      let answered = 0, firstTry = 0;
+      items.forEach((it, qi) => {
+        const q = document.createElement('div');
+        q.className = 'q';
+        q.innerHTML = `<p class="qtext">${qi + 1}. ${it.q}</p><div class="opts">${it.opts.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><div class="why">${it.why}</div>`;
+        let tried = false;
+        q.querySelector('.opts').addEventListener('click', e => {
+          const b = e.target.closest('.opt');
+          if (!b || q.classList.contains('done')) return;
+          const ok = +b.dataset.i === it.a;
+          b.classList.add(ok ? 'right' : 'wrong');
+          if (!tried) { tried = true; answered++; if (ok) firstTry++; }
+          if (ok) q.classList.add('done');
+          scoreEl.textContent = `· ${firstTry}/${answered} right first try`;
+        });
+        section.appendChild(q);
+      });
+    }
+
+    quiz($('#quiz41'), [
+      { q: String.raw`Critical numbers of \(f(x)=x^3-12x\)?`,
+        opts: [String.raw`\(\pm2\)`, String.raw`\(0,\ \pm2\)`, String.raw`\(\pm\sqrt{12}\)`, String.raw`\(4\)`], a: 0,
+        why: String.raw`\(f'=3x^2-12=0\Rightarrow x^2=4\Rightarrow x=\pm2\). (\(\pm\sqrt{12}\) are where \(f=0\), not \(f'=0\).)` },
+      { q: String.raw`\(f'(x)=(x-1)(x+3)^2\). Where is \(f\) decreasing?`,
+        opts: [String.raw`\((-\infty,-3]\)`, String.raw`\([-3,1]\)`, String.raw`\((-\infty,1]\)`, String.raw`\([1,\infty)\)`], a: 2,
+        why: String.raw`\((x+3)^2\ge0\) never changes sign, so \(f'\) has the sign of \(x-1\): negative for all \(x&lt;1\).` },
+      { q: String.raw`Critical numbers of \(f(x)=x^{1/3}(x-4)\)?`,
+        opts: [String.raw`\(1\) only`, String.raw`\(0\) and \(1\)`, String.raw`\(0\) and \(4\)`, String.raw`\(-1\) and \(1\)`], a: 1,
+        why: String.raw`\(f=x^{4/3}-4x^{1/3}\), \(f'=\tfrac43x^{1/3}-\tfrac43x^{-2/3}=\dfrac{4(x-1)}{3x^{2/3}}\): zero at \(1\), undefined at \(0\) (which is in the domain).` },
+      { q: String.raw`Critical numbers of \(f(x)=x+\dfrac1x\)?`,
+        opts: [String.raw`\(0\)`, String.raw`\(\pm1\)`, String.raw`\(0,\ \pm1\)`, String.raw`none`], a: 1,
+        why: String.raw`\(f'=1-\dfrac1{x^2}=0\Rightarrow x=\pm1\). \(f'\) is undefined at \(0\), but \(0\) is not in the domain, so it is not a critical number.` },
+      { q: String.raw`\(f(x)=x-\sin x\) is`,
+        opts: [String.raw`increasing on \(\mathbb R\)`, String.raw`decreasing on \(\mathbb R\)`, String.raw`increasing on \([0,\pi]\) only`, String.raw`neither`], a: 0,
+        why: String.raw`\(f'=1-\cos x\ge0\), and it is \(0\) only at isolated points, so \(f\) is increasing everywhere.` },
+      { q: String.raw`\(f(x)=x^4-4x\) is increasing on`,
+        opts: [String.raw`\([1,\infty)\)`, String.raw`\([0,\infty)\)`, String.raw`\((-\infty,1]\)`, String.raw`\([-1,1]\)`], a: 0,
+        why: String.raw`\(f'=4x^3-4=4(x^3-1)&gt;0\iff x&gt;1\).` },
+    ]);
+
+    quiz($('#quiz42'), [
+      { q: String.raw`Inflection point of \(f(x)=x^3-6x^2\)?`,
+        opts: [String.raw`\((2,-16)\)`, String.raw`\((0,0)\)`, String.raw`\((4,-32)\)`, String.raw`\((2,16)\)`], a: 0,
+        why: String.raw`\(f''=6x-12=0\Rightarrow x=2\), sign changes; \(f(2)=8-24=-16\).` },
+      { q: String.raw`For \(f(x)=x^4\), at \(x=0\):`,
+        opts: [String.raw`inflection point`, String.raw`no inflection point: \(f''\) does not change sign`, String.raw`concave down`, String.raw`\(f''\) does not exist`], a: 1,
+        why: String.raw`\(f''=12x^2\ge0\) on both sides. \(f''(0)=0\) is only a candidate.` },
+      { q: String.raw`\(f''(x)=x^2(x-3)\). \(f\) is concave down on`,
+        opts: [String.raw`\((-\infty,0)\)`, String.raw`\((0,3)\)`, String.raw`\((-\infty,3)\)`, String.raw`\((3,\infty)\)`], a: 2,
+        why: String.raw`\(x^2\ge0\), so the sign of \(f''\) is the sign of \(x-3\): negative for \(x&lt;3\). Only \(x=3\) is an inflection point.` },
+      { q: String.raw`If \(f'\) is increasing on an interval, then \(f\) is`,
+        opts: [String.raw`increasing`, String.raw`concave up`, String.raw`concave down`, String.raw`decreasing`], a: 1,
+        why: String.raw`\(f'\) increasing means \((f')'=f''&gt;0\): concave up. It says nothing about whether \(f\) itself rises.` },
+      { q: String.raw`Inflection point of \(\sin x\) on \((0,2\pi)\)?`,
+        opts: [String.raw`\(x=\frac\pi2\)`, String.raw`\(x=\pi\)`, String.raw`\(x=\frac{3\pi}2\)`, String.raw`\(\frac\pi2\) and \(\frac{3\pi}2\)`], a: 1,
+        why: String.raw`\(f''=-\sin x=0\Rightarrow x=\pi\) in \((0,2\pi)\), and the sign changes there. \(\frac\pi2,\frac{3\pi}2\) are the max and min.` },
+      { q: String.raw`\(f(x)=\dfrac1x\) is concave up on`,
+        opts: [String.raw`\((0,\infty)\)`, String.raw`\((-\infty,0)\)`, String.raw`\(\mathbb R\)`, String.raw`nowhere`], a: 0,
+        why: String.raw`\(f''=\dfrac2{x^3}&gt;0\iff x&gt;0\). No inflection point: \(0\) is not in the domain.` },
+    ]);
+
+    quiz($('#quiz43'), [
+      { q: String.raw`Absolute max of \(f(x)=x^2-4x\) on \([0,5]\)?`,
+        opts: [String.raw`\(0\)`, String.raw`\(-4\)`, String.raw`\(5\)`, String.raw`\(4\)`], a: 2,
+        why: String.raw`Critical number \(2\). \(f(0)=0,\ f(2)=-4,\ f(5)=5\). Largest: \(5\).` },
+      { q: String.raw`\(f'\) changes from \(-\) to \(+\) at \(c\). Then \(f\) has`,
+        opts: [String.raw`a local max at \(c\)`, String.raw`a local min at \(c\)`, String.raw`an inflection point`, String.raw`nothing special`], a: 1,
+        why: String.raw`Falling then rising ↘↗: a valley, so a local min.` },
+      { q: String.raw`\(f'(c)=0\) and \(f''(c)=0\). The second derivative test says`,
+        opts: [String.raw`local max`, String.raw`local min`, String.raw`inflection point`, String.raw`nothing: it fails`], a: 3,
+        why: String.raw`With \(f''(c)=0\) anything can happen (\(x^4\): min, \(-x^4\): max, \(x^3\): neither). Use the first derivative test.` },
+      { q: String.raw`\(f(x)=x^3\) has \(f'(0)=0\). At \(x=0\), \(f\) has`,
+        opts: [String.raw`a local min`, String.raw`a local max`, String.raw`no local extremum`, String.raw`an absolute min`], a: 2,
+        why: String.raw`\(f'=3x^2\ge0\) on both sides: no sign change. Critical number, but not an extremum.` },
+      { q: String.raw`\(f(x)=2x^3-3x^2-12x\) has a local max at`,
+        opts: [String.raw`\(x=2\)`, String.raw`\(x=-1\)`, String.raw`\(x=\frac12\)`, String.raw`\(x=0\)`], a: 1,
+        why: String.raw`\(f'=6(x-2)(x+1)\). \(f''=12x-6\): \(f''(-1)=-18&lt;0\) max, \(f''(2)=18&gt;0\) min. Local max value \(f(-1)=7\).` },
+      { q: String.raw`The Extreme Value Theorem needs`,
+        opts: [String.raw`\(f\) differentiable on \((a,b)\)`, String.raw`\(f\) continuous on \([a,b]\)`, String.raw`\(f'(c)=0\) somewhere`, String.raw`\(f\) a polynomial`], a: 1,
+        why: String.raw`Continuous on a <b>closed</b> interval guarantees an absolute max and min.` },
+    ]);
+
+    quiz($('#quiz44'), [
+      { q: String.raw`Vertical asymptotes of \(f(x)=\dfrac{x-2}{x^2-4}\)?`,
+        opts: [String.raw`\(x=\pm2\)`, String.raw`\(x=-2\) only`, String.raw`\(x=2\) only`, String.raw`none`], a: 1,
+        why: String.raw`\(\dfrac{x-2}{(x-2)(x+2)}=\dfrac1{x+2}\). The \(x-2\) cancels: a hole at \(x=2\), asymptote only at \(x=-2\).` },
+      { q: String.raw`Horizontal asymptote of \(\dfrac{3x^2+1}{x^2-5}\)?`,
+        opts: [String.raw`\(y=0\)`, String.raw`\(y=3\)`, String.raw`\(y=-\frac15\)`, String.raw`none`], a: 1,
+        why: String.raw`Equal degrees: ratio of leading coefficients \(\frac31=3\).` },
+      { q: String.raw`Horizontal asymptote of \(\dfrac{2x+1}{x^2+1}\)?`,
+        opts: [String.raw`\(y=2\)`, String.raw`\(y=0\)`, String.raw`none`, String.raw`\(y=1\)`], a: 1,
+        why: String.raw`Top degree \(1\) &lt; bottom degree \(2\): \(y=0\).` },
+      { q: String.raw`\(f(x)=x^4-2x^2\) is symmetric about`,
+        opts: [String.raw`the \(y\)-axis`, String.raw`the origin`, String.raw`the \(x\)-axis`, String.raw`nothing`], a: 0,
+        why: String.raw`\(f(-x)=x^4-2x^2=f(x)\): even.` },
+      { q: String.raw`On an interval \(f'&lt;0\) and \(f''&gt;0\). The graph is`,
+        opts: [String.raw`rising, bending up`, String.raw`falling, bending up`, String.raw`rising, bending down`, String.raw`falling, bending down`], a: 1,
+        why: String.raw`\(f'&lt;0\): falling. \(f''&gt;0\): concave up. Like the left side of a cup.` },
+      { q: String.raw`Local max point of \(f(x)=x^3-3x\)?`,
+        opts: [String.raw`\((-1,2)\)`, String.raw`\((1,-2)\)`, String.raw`\((0,0)\)`, String.raw`\((-1,-2)\)`], a: 0,
+        why: String.raw`\(f'=3x^2-3=0\Rightarrow x=\pm1\); \(f''=6x\), \(f''(-1)&lt;0\): max, \(f(-1)=-1+3=2\).` },
+    ]);
+
+    quiz($('#quiz45'), [
+      { q: String.raw`Two positive numbers have sum \(20\). The largest possible product is`,
+        opts: [String.raw`\(100\)`, String.raw`\(99\)`, String.raw`\(96\)`, String.raw`\(200\)`], a: 0,
+        why: String.raw`\(P=x(20-x)\), \(P'=20-2x=0\Rightarrow x=10\). \(10\cdot10=100\).` },
+      { q: String.raw`A rectangle has area \(64\). The smallest possible perimeter is`,
+        opts: [String.raw`\(32\)`, String.raw`\(64\)`, String.raw`\(34\)`, String.raw`\(40\)`], a: 0,
+        why: String.raw`\(P=2x+\dfrac{128}x\), \(P'=2-\dfrac{128}{x^2}=0\Rightarrow x=8\): an \(8\times8\) square, \(P=32\).` },
+      { q: String.raw`Minimum of \(x+\dfrac1x\) for \(x&gt;0\)?`,
+        opts: [String.raw`\(1\)`, String.raw`\(2\)`, String.raw`\(0\)`, String.raw`\(\frac12\)`], a: 1,
+        why: String.raw`\(1-\dfrac1{x^2}=0\Rightarrow x=1\), value \(1+1=2\). (\(1\) is where, \(2\) is the value.)` },
+      { q: String.raw`Open box from a \(12\times12\) sheet: the cut \(x\) that maximises volume is`,
+        opts: [String.raw`\(1\)`, String.raw`\(2\)`, String.raw`\(3\)`, String.raw`\(6\)`], a: 1,
+        why: String.raw`\(V'=(12-2x)(12-6x)=0\Rightarrow x=2\) (\(x=6\) gives no box).` },
+      { q: String.raw`\(400\) m of fence, a rectangle along a river (no fence on the river side). Maximum area?`,
+        opts: [String.raw`\(10\,000\ \text{m}^2\)`, String.raw`\(20\,000\ \text{m}^2\)`, String.raw`\(40\,000\ \text{m}^2\)`, String.raw`\(13\,333\ \text{m}^2\)`], a: 1,
+        why: String.raw`\(2x+y=400\), \(A=x(400-2x)\), \(A'=400-4x=0\Rightarrow x=100,\ y=200\), \(A=20\,000\).` },
+      { q: String.raw`To minimise the distance from a point to a curve, it is easier to minimise`,
+        opts: [String.raw`\(D^2\)`, String.raw`\(\sqrt D\)`, String.raw`\(\frac1D\)`, String.raw`\(D'\)`], a: 0,
+        why: String.raw`\(D\ge0\), so \(D\) and \(D^2\) are smallest at the same \(x\), and \(D^2\) has no square root to differentiate.` },
+    ]);
+
+    // ---------- One section per page ----------
+    const pages = [...document.querySelectorAll('.page')];
+    pages.forEach((page, i) => {
+      // "In this section" list, built from each card's title.
+      const cards = [...page.querySelectorAll(':scope > .card')];
+      if (cards.length > 2) {
+        const box = document.createElement('section');
+        box.className = 'card outline';
+        box.innerHTML = '<span class="step-tag">In this section</span><ol></ol>';
+        cards.forEach(card => {
+          const h = card.querySelector('h3').cloneNode(true);
+          h.querySelector('[data-score]')?.remove();
+          const li = document.createElement('li'), b = document.createElement('button');
+          b.innerHTML = h.innerHTML;
+          b.addEventListener('click', () => card.scrollIntoView({ behavior: 'smooth' }));
+          li.appendChild(b);
+          box.querySelector('ol').appendChild(li);
+        });
+        page.querySelector('.sec-head').after(box);
+      }
+      const prev = pages[i - 1], next = pages[i + 1], pager = document.createElement('div');
+      pager.className = 'pager';
+      pager.innerHTML = (prev ? `<a href="#${prev.id}"><small>← Previous</small><b>${prev.dataset.title}</b></a>` : '<span class="gap"></span>') +
+        (next ? `<a class="next" href="#${next.id}"><small>Next →</small><b>${next.dataset.title}</b></a>` : '<span class="gap"></span>');
+      page.appendChild(pager);
+    });
+    function showPage(id, scroll) {
+      const page = pages.find(p => p.id === id) || pages[0];
+      pages.forEach(p => p.classList.toggle('active', p === page));
+      document.querySelectorAll('[data-tab]').forEach(a => {
+        if (a.dataset.tab === page.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
+      try { localStorage.setItem('math101-last', JSON.stringify({ href: (location.pathname.split('/').pop() || 'index.html') + '#' + page.id, title: page.dataset.title })); } catch (e) {}
+      redrawAll(); // canvases on a hidden page have no width until shown
+      if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    window.addEventListener('hashchange', () => showPage(location.hash.slice(1), true));
+
+    renderMathInElement(document.body, KATEX_OPTS);
+    showPage(location.hash.slice(1), false);
+  </script>
+</body>
+</html>

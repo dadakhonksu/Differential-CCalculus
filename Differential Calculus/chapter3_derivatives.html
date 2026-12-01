@@ -210,11 +210,25 @@
     footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30px 0 50px; }
     @media (max-width: 600px) { .card { padding: 16px; } .sec-head { margin-top: 30px; } h2 { font-size: 1.3rem; } }
     @media print { nav.toc, .controls, .btn { display: none !important; } .card { break-inside: avoid; } }
+    nav.toc a.home { border-color: transparent; background: transparent; }
+    nav.toc .chap { display: inline-flex; flex: none; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--card); }
+    nav.toc .chap a { border: 0; border-radius: 0; padding: 5px 11px; }
+    nav.toc .chap a + a { border-left: 1px solid var(--border); }
+    nav.toc .chap a.on { background: var(--accent-soft); color: var(--accent); }
+    nav.toc .vsep { flex: none; width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+    table.signchart th, table.signchart td { text-align: center; }
+    table.signchart th:first-child, table.signchart td:first-child { text-align: left; }
+    table.signchart td.pos { color: var(--good); font-weight: 700; }
+    table.signchart td.neg { color: var(--bad); font-weight: 700; }
+    .btn:disabled { opacity: .45; cursor: default; }
   </style>
 </head>
 <body>
   <nav class="toc" aria-label="Sections">
     <div class="inner">
+      <a class="home" href="index.html" title="All study pages">⌂ Home</a>
+      <span class="chap" aria-label="Chapter"><a href="chapter3_derivatives.html" class="on" aria-current="true">Ch 3</a><a href="chapter4.html">Ch 4</a></span>
+      <span class="vsep"></span>
       <a href="#s31" data-tab="s31">3.1 Tangent line</a>
       <a href="#s32" data-tab="s32">3.2 Rules</a>
       <a href="#s33" data-tab="s33">3.3 Trig</a>
@@ -243,8 +257,10 @@
         <a href="#s37" data-tab="s37"><span class="pnum">3.7</span><b>Derivatives of Inverses</b><span>Slope of f⁻¹ without finding f⁻¹</span></a>
       </div>
       <div class="links">
-        <a href="index.html">&larr; Full Mock Exams</a>
+        <a href="index.html">&larr; Home</a>
+        <a href="mock_exams.html">Full Mock Exams</a>
         <a href="math101_practice.html">Quick Drills</a>
+        <a href="chapter4.html">Chapter 4 &rarr;</a>
       </div>
     </header>
 
@@ -1408,7 +1424,7 @@
     </section>
     </div>
 
-    <footer>Math 101 Differential Calculus &bull; Chapter 3 visual guide &bull; <a href="index.html">Full Mock Exams</a> &bull; <a href="math101_practice.html">Quick Drills</a></footer>
+    <footer>Math 101 Differential Calculus &bull; Chapter 3 visual guide &bull; <a href="index.html">Home</a> &bull; <a href="mock_exams.html">Full Mock Exams</a> &bull; <a href="math101_practice.html">Quick Drills</a> &bull; <a href="chapter4.html">Chapter 4</a></footer>
   </main>
 
   <script>
@@ -2337,6 +2353,7 @@
       document.querySelectorAll('[data-tab]').forEach(a => {
         if (a.dataset.tab === page.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
+      try { localStorage.setItem('math101-last', JSON.stringify({ href: (location.pathname.split('/').pop() || 'index.html') + '#' + page.id, title: page.dataset.title })); } catch (e) {}
       redrawAll(); // canvases on a hidden page have no width until shown
       if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
     }

@@ -111,6 +111,12 @@
 
     <h2>Test yourself</h2>
     <div class="grid">
+      <a class="tile" href="past_finals.html" style="border:2px solid var(--accent)">
+        <span class="pill">Final exam · 16 Dec</span>
+        <h3>Past Finals 1445–1447</h3>
+        <p>All 6 real KSU finals plus a predicted paper in the same template: 3-hour clock, out of 50, full solutions, practice by topic, and a day-by-day plan.</p>
+        <span class="go">Open the past finals &rarr;</span>
+      </a>
       <a class="tile" href="mock_exams.html">
         <span class="icon">⏱</span>
         <h3>Full Mock Exams</h3>
@@ -140,10 +146,11 @@
   <script>
     try {
       const last = JSON.parse(localStorage.getItem('math101-last') || 'null');
-      if (last && /^chapter[34][\w]*\.html#[\w-]+$/.test(last.href)) {
+      if (last && /^(chapter[34][\w]*|past_finals)\.html#[\w-]+$/.test(last.href)) {
         const a = document.getElementById('continue');
         a.href = last.href;
-        document.getElementById('continueTitle').textContent = (last.href.startsWith('chapter4') ? 'Chapter 4 · ' : 'Chapter 3 · ') + last.title;
+        const pre = last.href.startsWith('past_finals') ? 'Past Finals · ' : last.href.startsWith('chapter4') ? 'Chapter 4 · ' : 'Chapter 3 · ';
+        document.getElementById('continueTitle').textContent = pre + last.title;
         a.style.display = 'block';
       }
     } catch (e) {}

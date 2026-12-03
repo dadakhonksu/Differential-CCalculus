@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Past Finals Practice</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    (function () {
+      let t = null;
+      try { t = localStorage.getItem('math101-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f5f5f6; --fg: #18181b; --card: #ffffff; --border: #e2e2e6; --muted: #6b6b75;
+      --accent: #dc2626; --accent-soft: #fef2f2; --plot-bg: #fcfcfd; --grid: #ececf0; --axis: #9a9aa5;
+      --c-f: #2563eb; --c-f-soft: rgba(37, 99, 235, .14); --c-tan: #dc2626; --c-sec: #d97706; --c-sec-soft: rgba(217, 119, 6, .16);
+      --c-d: #059669; --c-d-soft: rgba(5, 150, 105, .14); --good: #047857; --bad: #b91c1c; --half: #b45309;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0c0c0e; --fg: #f4f4f5; --card: #17171a; --border: #2c2c31; --muted: #a1a1aa;
+      --accent: #f87171; --accent-soft: rgba(248, 113, 113, .1); --plot-bg: #121215; --grid: #222227; --axis: #5f5f69;
+      --c-f: #60a5fa; --c-f-soft: rgba(96, 165, 250, .16); --c-tan: #f87171; --c-sec: #fbbf24; --c-sec-soft: rgba(251, 191, 36, .16);
+      --c-d: #34d399; --c-d-soft: rgba(52, 211, 153, .15); --good: #34d399; --bad: #f87171; --half: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 120px; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+    a { color: var(--accent); }
+    h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 .5em; }
+    h2 { font-size: 1.55rem; letter-spacing: -.01em; }
+    h3 { font-size: 1.15rem; }
+    p { margin: .55em 0; }
+    .muted { color: var(--muted); }
+    .small { font-size: .875rem; }
+
+    header.top { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; text-align: center; }
+    header.top .kicker { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    header.top h1 { font-size: clamp(1.4rem, 4vw, 2.1rem); font-weight: 900; letter-spacing: -.02em; margin: .25em 0 .3em; }
+    header.top .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 10px; font-size: .85rem; font-weight: 600; }
+    header.top .links a { text-decoration: none; }
+
+    nav.toc { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+    nav.toc .inner { display: flex; gap: 6px; align-items: center; overflow-x: auto; max-width: 980px; margin: 0 auto; padding: 8px 16px; }
+    nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); font-size: .85rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); }
+    nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+    nav.toc a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    :root[data-theme="dark"] nav.toc a[aria-current="page"] { color: #18181b; }
+    nav.toc a.home { border-color: transparent; background: transparent; }
+    nav.toc .chap { display: inline-flex; flex: none; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--card); }
+    nav.toc .chap a { border: 0; border-radius: 0; padding: 5px 11px; }
+    nav.toc .chap a + a { border-left: 1px solid var(--border); }
+    nav.toc .chap a.on { background: var(--accent-soft); color: var(--accent); }
+    nav.toc .vsep { flex: none; width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+    nav.toc .spacer { flex: 1; }
+
+    .picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; text-align: left; }
+    .picker a { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--fg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--bg); }
+    .picker a:hover { border-color: var(--accent); }
+    .picker .pnum { font-weight: 900; color: var(--accent); font-size: .8rem; letter-spacing: .04em; }
+    .picker .psub { font-size: .8rem; color: var(--muted); }
+    .picker .pscore { font-size: .8rem; font-weight: 700; color: var(--good); }
+    .picker a[aria-current="page"] { border: 2px solid var(--accent); background: var(--accent-soft); }
+
+    .page { display: none; }
+    .page.active { display: block; }
+    .btn { font: inherit; font-size: .85rem; font-weight: 600; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; white-space: nowrap; }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    :root[data-theme="dark"] .btn.primary { color: #18181b; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .sec-head { margin: 34px 0 8px; display: flex; gap: 14px; align-items: flex-start; }
+    .badge { flex: none; font-weight: 900; font-size: 1rem; color: #fff; background: var(--accent); border-radius: 12px; padding: 6px 11px; line-height: 1.2; }
+    :root[data-theme="dark"] .badge { color: #18181b; }
+    .sec-head p { margin: .1em 0 0; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin: 16px 0; }
+    .card > h3:first-child { margin-top: 0; }
+    .tip, .warn, .note { border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: .95rem; }
+    .tip { background: var(--c-d-soft); border: 1px solid color-mix(in srgb, var(--c-d) 40%, transparent); }
+    .warn { background: var(--c-sec-soft); border: 1px solid color-mix(in srgb, var(--c-sec) 45%, transparent); }
+    .note { background: var(--c-f-soft); border: 1px solid color-mix(in srgb, var(--c-f) 40%, transparent); }
+
+    table.t { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+    table.t th, table.t td { border-bottom: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+    table.t th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .table-scroll { overflow-x: auto; }
+    table.signchart { width: auto; min-width: 60%; margin: 8px 0; }
+    table.signchart th { text-transform: none; letter-spacing: 0; font-size: .9rem; color: var(--fg); }
+    table.signchart th, table.signchart td { text-align: center; }
+    table.signchart th:first-child, table.signchart td:first-child { text-align: left; }
+    table.signchart td.pos { color: var(--good); font-weight: 700; }
+    table.signchart td.neg { color: var(--bad); font-weight: 700; }
+
+    /* exam bar */
+    .exambar { position: sticky; top: 49px; z-index: 15; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; margin: 12px 0; box-shadow: 0 6px 18px -14px rgba(0,0,0,.5); }
+    .exambar .clock { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.05rem; min-width: 6.5em; }
+    .exambar .clock.run { color: var(--accent); }
+    .exambar .score { margin-left: auto; font-weight: 700; font-size: .9rem; }
+    .exambar .score b { color: var(--good); font-size: 1.05rem; }
+    @media (max-width: 600px) { .exambar .score { margin-left: 0; width: 100%; } }
+
+    .qcard h3 { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .qcard h3 .mk { font-size: .8rem; font-weight: 700; color: var(--muted); }
+    .part { display: grid; grid-template-columns: 2.4em 1fr; gap: 4px 8px; padding: 14px 0; border-top: 1px dashed var(--border); }
+    .part:first-of-type { border-top: 0; }
+    .plabel { font-weight: 800; color: var(--accent); }
+    .pbody { min-width: 0; }
+    .ptext { overflow-x: auto; overflow-y: hidden; }
+    .ptext .katex-display { margin: .5em 0; }
+    .pactions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .tag { font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; }
+    .mstate { font-size: .8rem; font-weight: 700; }
+    .mstate.v1 { color: var(--good); } .mstate.v05 { color: var(--half); } .mstate.v0 { color: var(--bad); }
+    .sol { margin-top: 10px; border-left: 4px solid var(--c-d); background: var(--c-d-soft); border-radius: 10px; padding: 10px 14px; overflow-x: auto; }
+    .sol .katex-display { margin: .45em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+    .sol p { margin: .4em 0; }
+    .ans { display: inline-block; border: 2px solid var(--c-d); border-radius: 8px; padding: 2px 10px; margin-top: 4px; background: var(--card); font-weight: 600; }
+    .selfmark { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px dashed color-mix(in srgb, var(--c-d) 40%, transparent); font-size: .85rem; font-weight: 600; }
+    .selfmark button { font: inherit; font-size: .82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; }
+    .selfmark button[aria-pressed="true"][data-v="1"] { border-color: var(--good); color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+    .selfmark button[aria-pressed="true"][data-v="0.5"] { border-color: var(--half); color: var(--half); background: color-mix(in srgb, var(--half) 12%, transparent); }
+    .selfmark button[aria-pressed="true"][data-v="0"] { border-color: var(--bad); color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 8px; }
+    .opt { font: inherit; text-align: left; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; min-height: 44px; }
+    .opt:hover { border-color: var(--accent); }
+    .opt .letter { font-weight: 800; color: var(--muted); margin-right: 6px; }
+    .opt.chosen { border-color: var(--c-f); background: var(--c-f-soft); }
+    .opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+    .opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+
+    svg.graph { width: 100%; max-width: 460px; height: auto; display: block; margin: 8px 0; background: var(--plot-bg); border: 1px solid var(--border); border-radius: 10px; }
+    svg.graph .gl { stroke: var(--grid); stroke-width: 1; }
+    svg.graph .ax { stroke: var(--axis); stroke-width: 1.4; }
+    svg.graph .cv { stroke: var(--c-f); stroke-width: 2.6; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    svg.graph .asy { stroke: var(--c-sec); stroke-width: 1.4; stroke-dasharray: 5 4; }
+    svg.graph .dot { fill: var(--c-f); stroke: var(--c-f); stroke-width: 2; }
+    svg.graph .open { fill: var(--plot-bg); stroke: var(--c-f); stroke-width: 2; }
+    svg.graph .arr { fill: var(--c-f); }
+    svg.graph text { fill: var(--muted); font: 600 10px system-ui, sans-serif; }
+    canvas.plot { width: 100%; max-width: 560px; display: block; border-radius: 10px; background: var(--plot-bg); border: 1px solid var(--border); margin: 8px 0; }
+
+    .bars { display: grid; gap: 6px; }
+    .bar { display: grid; grid-template-columns: minmax(120px, 230px) 1fr auto; gap: 10px; align-items: center; font-size: .9rem; }
+    .bar .track { height: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .bar .fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .bar .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .82rem; white-space: nowrap; }
+    @media (max-width: 560px) { .bar { grid-template-columns: 1fr auto; } .bar .track { grid-column: 1 / -1; grid-row: 2; } }
+
+    .plan { list-style: none; padding: 0; margin: 0; }
+    .plan li { display: grid; grid-template-columns: 22px 92px 1fr; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .plan li:last-child { border-bottom: 0; }
+    .plan input { width: 18px; height: 18px; accent-color: var(--accent); margin-top: 3px; }
+    .plan .d { font-weight: 800; font-size: .85rem; color: var(--muted); }
+    .plan li.done .w { text-decoration: line-through; color: var(--muted); }
+    .plan li.exam .d, .plan li.exam .w { color: var(--accent); font-weight: 800; }
+    @media (max-width: 520px) { .plan li { grid-template-columns: 22px 1fr; } .plan .w { grid-column: 2; } }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .chip { font: inherit; font-size: .88rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; }
+    .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .src { font-size: .75rem; font-weight: 800; letter-spacing: .04em; color: var(--muted); text-decoration: none; }
+    .topic-card .part { grid-template-columns: 1fr; }
+    .topic-card .plabel { font-size: .8rem; }
+    .empty { color: var(--muted); font-style: italic; }
+    .katex { font-size: 1.06em; }
+    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30px 0 50px; }
+    @media (max-width: 600px) { .card { padding: 16px; } h2 { font-size: 1.3rem; } .part { grid-template-columns: 2em 1fr; } }
+    @media print { nav.toc, .exambar, .btn, .selfmark { display: none !important; } .sol[hidden] { display: block !important; } }
+  </style>
+</head>
+<body>
+  <nav class="toc" aria-label="Papers">
+    <div class="inner">
+      <a class="home" href="index.html" title="All study pages">⌂ Home</a>
+      <span class="chap" aria-label="Chapter"><a href="chapter3_derivatives.html">Ch 3</a><a href="chapter4.html">Ch 4</a><a href="past_finals.html" class="on" aria-current="true">Finals</a></span>
+      <span class="vsep"></span>
+      <span id="navTabs" style="display:contents"></span>
+      <span class="spacer"></span>
+      <button class="btn" onclick="toggleTheme()" aria-label="Switch between light and dark mode">◐ Theme</button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="top">
+      <div class="kicker">Math 101 &bull; Final exam practice</div>
+      <h1>Past Finals 1445&ndash;1447H</h1>
+      <p class="muted">Six real KSU finals, typed out with full step-by-step solutions, plus one predicted paper in the same template. Do them under the 3-hour clock, mark yourself honestly, and drill what you miss. Target: <b>46 / 50</b>.</p>
+      <div class="picker" id="picker"></div>
+      <div class="links">
+        <a href="index.html">&larr; Home</a>
+        <a href="chapter3_derivatives.html">Chapter 3</a>
+        <a href="chapter4.html">Chapter 4</a>
+        <a href="mock_exams.html">Full Mock Exams</a>
+      </div>
+    </header>
+
+    <!-- ============================== MAP ============================== -->
+    <div class="page" id="map" data-title="Exam map">
+      <div class="sec-head"><span class="badge">MAP</span><div><h2>What comes on the final</h2><p>Every paper since 1445 follows the same template. Learn the template and nothing on the day is a surprise.</p></div></div>
+
+      <div class="card">
+        <h3>The paper: 50 marks, 3 hours</h3>
+        <div class="table-scroll">
+          <table class="t">
+            <tr><th>Q</th><th>Marks</th><th>What they ask</th><th>Seen in</th></tr>
+            <tr><td><b>1</b></td><td>4</td><td>8 multiple-choice: an inequality, \(f(g(a))\), find \(a,b\) in a limit, \(dy/dx\) or \(y''\), counting critical numbers, an absolute max, \(\frac{d}{dx}\sin^{-1}\), asymptotes</td><td>1447 (both terms)</td></tr>
+            <tr><td><b>2</b></td><td>6</td><td>Chapter 1: <b>one-to-one or \(f^{-1}\)</b>, a <b>trig value</b> (\(\sin 2x\), \(\tan 23^\circ\), \(\tan A+\cot A\)), <b>IVT</b> / squeeze / MVT</td><td>6 of 6</td></tr>
+            <tr><td><b>3</b></td><td>12</td><td><b>Block of 4&ndash;6 limits</b>: factor, conjugate, \(\frac{\sin kx}{x}\) and \(1-\cos x\), at \(\infty\), squeeze, \(|x|\)</td><td>6 of 6</td></tr>
+            <tr><td><b>4</b></td><td>8</td><td><b>Particle</b> \(v\) and \(a\), <b>tangent line</b>, piecewise <b>find \(a,b\)</b> (continuous or differentiable), or reading a <b>graph</b></td><td>6 of 6</td></tr>
+            <tr><td><b>5</b></td><td>12</td><td><b>Block of \(dy/dx\)</b> (chain, quotient, inverse trig, implicit) + <b>Rolle / MVT</b>, sometimes the definition of the derivative</td><td>6 of 6</td></tr>
+            <tr><td><b>6</b></td><td>8</td><td><b>Full curve sketch</b>: intercepts, asymptotes, critical numbers, inc/dec, extrema, concavity, inflection points, sketch. Usually a rational function.</td><td>6 of 6</td></tr>
+          </table>
+        </div>
+        <div class="warn"><b>Not on any of the 6 papers:</b> an optimization word problem (4.5). Know the method, but spend your time on limits, \(dy/dx\) and the curve sketch: that is 32 of the 50 marks.</div>
+      </div>
+
+      <div class="card">
+        <h3>Where the questions are (all 7 papers)</h3>
+        <p class="muted small">Number of exam parts per topic. Open <a href="#topics">By topic</a> to drill one topic across every paper.</p>
+        <div class="bars" id="topicBars"></div>
+      </div>
+
+      <div class="card">
+        <h3>Your plan to 46+ &nbsp;<span class="muted small">(exam: Wednesday 16 December)</span></h3>
+        <ul class="plan" id="plan"></ul>
+        <p class="muted small" style="margin-top:10px">Ticks are saved in this browser.</p>
+      </div>
+
+      <div class="card">
+        <h3>How to use a paper</h3>
+        <ol>
+          <li><b>Timed:</b> press <b>Start 3-hour exam</b>. Solutions lock until you stop the clock, so you can't peek.</li>
+          <li>Write your answers on paper, exactly as you would in the hall: every step, simplest form, interval notation.</li>
+          <li>Stop the clock, open each solution and mark yourself: <b>✓ Full</b>, <b>½ Partial</b> or <b>✗ Missed</b>. Multiple choice marks itself.</li>
+          <li>Your score out of 50 shows at the top. Everything you marked ½ or ✗ appears under <a href="#topics">By topic → Missed</a> for your fix days.</li>
+        </ol>
+        <div class="tip"><b>The 46 rules.</b> Show every step (marks come from steps). Write the conditions for Rolle/MVT/IVT out loud. Check signs in \(f'\) and \(f''\) before the sign chart. Interval notation. Simplest form.</div>
+      </div>
+    </div>
+
+    <div id="papers"></div>
+
+    <!-- ============================== BY TOPIC ============================== -->
+    <div class="page" id="topics" data-title="By topic">
+      <div class="sec-head"><span class="badge">∑</span><div><h2>Practice by topic</h2><p>Every exam part from all 7 papers, grouped by topic. Marks you give here are shared with the papers.</p></div></div>
+      <div class="filters" id="topicFilter"></div>
+      <div class="filters" id="statusFilter"></div>
+      <div id="topicList"></div>
+    </div>
+
+    <footer>Math 101 Differential Calculus &bull; Past finals 1445&ndash;1447H, questions retyped from the KSU papers, solutions written for this site</footer>
+  </main>
+
+  <script>
+  // ===================================================================== helpers
+  const R = String.raw;
+  const ans = s => `<div class="ans">${s}</div>`;
+  function cellHTML(v) {
+    if (v === '+') return '<td class="pos">+</td>';
+    if (v === '-') return '<td class="neg">−</td>';
+    if (v === 'inc') return '<td class="pos">↗ inc</td>';
+    if (v === 'dec') return '<td class="neg">↘ dec</td>';
+    if (v === 'cu') return '<td class="pos">∪ up</td>';
+    if (v === 'cd') return '<td class="neg">∩ down</td>';
+    return '<td>\\(' + v + '\\)</td>';
+  }
+  // sign chart: sc('(-\infty,0)|(0,\infty)', "f'(x)|+|-", 'f|inc|dec')
+  function sc(cols, ...rows) {
+    let h = '<div class="table-scroll"><table class="t signchart"><tr><th>Interval</th>' + cols.split('|').map(c => '<th>\\(' + c + '\\)</th>').join('') + '</tr>';
+    for (const r of rows) { const [lab, ...cells] = r.split('|'); h += '<tr><td>\\(' + lab + '\\)</td>' + cells.map(cellHTML).join('') + '</tr>'; }
+    return h + '</table></div>';
+  }
+
+  // ===================================================================== graphs drawn for the graph questions
+  const GRAPHS = {
+    g1445a: { x: [-6.6, 5.6], y: [-4.2, 4.6], pieces: [
+      { pts: [[-6.2, -2.4], [-4, 2]], arrowStart: true },
+      { pts: [[-4, 2], [-3, 4], [-1, -2]] },
+      { pts: [[-1, 0], [0, 2]] },
+      { f: x => (x <= 1 ? 1 + 2 * Math.log(x) : x <= 3 ? 2 - (x - 2) * (x - 2) : Math.exp(-2 * (x - 3))), from: 0.13, to: 5.4, arrowStart: true, arrowEnd: true }
+    ], dots: [[-4, 3], [-1, -2], [0, 2]], open: [[-4, 2], [-1, 0]] },
+    g1445b: { x: [-6.6, 5.6], y: [-0.6, 4.8], pieces: [{ pts: [[-4, 3], [4, 3]] }], dots: [[-4, 3], [4, 3]], open: [] },
+    g1447b: { x: [-8.6, 9.6], y: [-9.2, 9.6], step: 2, pieces: [
+      { f: x => 2 + 0.5 * (x + 4) * (x + 4), from: -8.25, to: -2, arrowStart: true },
+      { f: x => 4 - (x - 1) * (x - 1) / 3, from: -2, to: 4 },
+      { f: x => 1 + (x - 4) / (6 - x), from: 4, to: 5.82, arrowEnd: true },
+      { f: x => 2 - 2 / (x - 6), from: 6.23, to: 9.3, arrowStart: true, arrowEnd: true }
+    ], dots: [[-2, 1], [1, -4], [4, 1]], open: [[-2, 4], [1, 4]], va: [6] }
+  };
+  function graphSVG(key) {
+    const g = GRAPHS[key], W = 460, H = Math.round(W * (g.y[1] - g.y[0]) / (g.x[1] - g.x[0]) * (key === 'g1447b' ? 0.9 : 1));
+    const X = x => ((x - g.x[0]) / (g.x[1] - g.x[0]) * W), Y = y => (H - (y - g.y[0]) / (g.y[1] - g.y[0]) * H);
+    const step = g.step || 1;
+    let s = `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph of f">`;
+    for (let x = Math.ceil(g.x[0] / step) * step; x <= g.x[1]; x += step) s += `<line class="gl" x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}"/>`;
+    for (let y = Math.ceil(g.y[0] / step) * step; y <= g.y[1]; y += step) s += `<line class="gl" x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}"/>`;
+    s += `<line class="ax" x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}"/><line class="ax" x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}"/>`;
+    for (let x = Math.ceil(g.x[0] / step) * step; x <= g.x[1]; x += step) if (x) s += `<text x="${X(x)}" y="${Y(0) + 12}" text-anchor="middle">${x}</text>`;
+    for (let y = Math.ceil(g.y[0] / step) * step; y <= g.y[1]; y += step) if (y) s += `<text x="${X(0) - 4}" y="${Y(y) + 3.5}" text-anchor="end">${y}</text>`;
+    for (const v of g.va || []) s += `<line class="asy" x1="${X(v)}" y1="0" x2="${X(v)}" y2="${H}"/>`;
+    const arrow = (p, q) => { const a = Math.atan2(p[1] - q[1], p[0] - q[0]), L = 9; return `<path class="arr" d="M${p[0]},${p[1]} L${p[0] - L * Math.cos(a - .4)},${p[1] - L * Math.sin(a - .4)} L${p[0] - L * Math.cos(a + .4)},${p[1] - L * Math.sin(a + .4)} Z"/>`; };
+    for (const pc of g.pieces) {
+      let pts = [];
+      if (pc.pts) pts = pc.pts.map(([x, y]) => [X(x), Y(y)]);
+      else { const n = 160; for (let i = 0; i <= n; i++) { const x = pc.from + (pc.to - pc.from) * i / n, y = pc.f(x); if (y >= g.y[0] - .3 && y <= g.y[1] + .3) pts.push([X(x), Y(y)]); } }
+      s += `<polyline class="cv" points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}"/>`;
+      if (pc.arrowStart && pts.length > 2) s += arrow(pts[0], pts[2]);
+      if (pc.arrowEnd && pts.length > 2) s += arrow(pts[pts.length - 1], pts[pts.length - 3]);
+    }
+    for (const [x, y] of g.open) s += `<circle class="open" cx="${X(x)}" cy="${Y(y)}" r="4.2"/>`;
+    for (const [x, y] of g.dots) s += `<circle class="dot" cx="${X(x)}" cy="${Y(y)}" r="3.8"/>`;
+    return s + '</svg>';
+  }
+
+  // ===================================================================== sketch plots (in solutions)
+  const PLOTS = {
+    k1447a: { f: x => (x + 1) / (x + 2), x: [-8, 5], y: [-5, 7], va: [-2], ha: [1], pts: [[-1, 0, '(−1, 0)'], [0, .5, '(0, ½)']] },
+    k1447b: { f: x => (x - 2) / (x - 3), x: [-4, 10], y: [-5, 7], va: [3], ha: [1], pts: [[2, 0, '(2, 0)'], [0, 2 / 3, '(0, ⅔)']] },
+    k1446a: { f: x => x * x * x + 3 * x * x + 3 * x, x: [-3.2, 1.6], y: [-4, 3.5], va: [], ha: [], pts: [[-1, -1, 'IP (−1, −1)'], [0, 0, '(0, 0)']] },
+    k1446b: { f: x => x * x * x - 3 * x * x, x: [-1.8, 4], y: [-5.5, 2.5], va: [], ha: [], pts: [[0, 0, 'max (0, 0)'], [2, -4, 'min (2, −4)'], [1, -2, 'IP (1, −2)'], [3, 0, '(3, 0)']] },
+    k1445a: { f: x => x / (x * x - 4), x: [-7, 7], y: [-4, 4], va: [-2, 2], ha: [0], pts: [[0, 0, 'IP (0, 0)']] },
+    kpred: { f: x => x * x / (x * x - 1), x: [-5, 5], y: [-4, 5], va: [-1, 1], ha: [1], pts: [[0, 0, 'max (0, 0)']] }
+  };
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function drawPlot(cv) {
+    const s = PLOTS[cv.dataset.plot]; if (!s || !cv.offsetParent) return;
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = Math.round(W * 0.66);
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const X = x => (x - s.x[0]) / (s.x[1] - s.x[0]) * W, Y = y => H - (y - s.y[0]) / (s.y[1] - s.y[0]) * H;
+    c.clearRect(0, 0, W, H);
+    c.strokeStyle = cssVar('--grid'); c.lineWidth = 1;
+    for (let x = Math.ceil(s.x[0]); x <= s.x[1]; x++) { c.beginPath(); c.moveTo(X(x), 0); c.lineTo(X(x), H); c.stroke(); }
+    for (let y = Math.ceil(s.y[0]); y <= s.y[1]; y++) { c.beginPath(); c.moveTo(0, Y(y)); c.lineTo(W, Y(y)); c.stroke(); }
+    c.strokeStyle = cssVar('--axis'); c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(W, Y(0)); c.moveTo(X(0), 0); c.lineTo(X(0), H); c.stroke();
+    c.fillStyle = cssVar('--muted'); c.font = '600 10px system-ui, sans-serif'; c.textAlign = 'center';
+    for (let x = Math.ceil(s.x[0]); x <= s.x[1]; x++) if (x) c.fillText(x, X(x), Y(0) + 12);
+    c.textAlign = 'right';
+    for (let y = Math.ceil(s.y[0]); y <= s.y[1]; y++) if (y) c.fillText(y, X(0) - 4, Y(y) + 3.5);
+    c.setLineDash([6, 5]); c.strokeStyle = cssVar('--c-sec'); c.lineWidth = 1.5;
+    for (const v of s.va) { c.beginPath(); c.moveTo(X(v), 0); c.lineTo(X(v), H); c.stroke(); }
+    for (const h of s.ha) { c.beginPath(); c.moveTo(0, Y(h)); c.lineTo(W, Y(h)); c.stroke(); }
+    c.setLineDash([]); c.strokeStyle = cssVar('--c-f'); c.lineWidth = 2.6; c.lineJoin = 'round';
+    const n = 1400; let pen = false, prevX = null;
+    c.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const x = s.x[0] + (s.x[1] - s.x[0]) * i / n, y = s.f(x);
+      const crosses = prevX !== null && s.va.some(v => (prevX - v) * (x - v) <= 0);
+      if (!isFinite(y) || y < s.y[0] - 3 || y > s.y[1] + 3 || crosses) { pen = false; prevX = x; continue; }
+      if (pen) c.lineTo(X(x), Y(y)); else { c.moveTo(X(x), Y(y)); pen = true; }
+      prevX = x;
+    }
+    c.stroke();
+    c.fillStyle = cssVar('--c-tan'); c.textAlign = 'left'; c.font = '700 11px system-ui, sans-serif';
+    for (const [x, y, lab] of s.pts) { c.beginPath(); c.arc(X(x), Y(y), 4, 0, 7); c.fill(); c.fillText(lab, X(x) + 7, Y(y) - 7); }
+  }
+  const plotHTML = k => `<canvas class="plot" data-plot="${k}" aria-label="Sketch of the curve"></canvas>`;
+</script>
+<script src="past_finals_data.js"></script>
+<script src="past_finals_data2.js"></script>
+<script>
+  // ===================================================================== state
+  const KEY = 'math101-pf';
+  let ST = { marks: {}, mcq: {}, timer: {}, plan: {} };
+  try { ST = Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
+  const EXAM_MS = 3 * 3600 * 1000;
+  const running = pid => { const t = ST.timer[pid]; return !!t && Date.now() - t < EXAM_MS; };
+
+  const TOPICS = [
+    ['ch1', 'Chapter 1: inequalities, inverses, trig'],
+    ['lim', 'Limits (incl. squeeze)'],
+    ['cont', 'Continuity, IVT, find a & b'],
+    ['graph', 'Reading a graph'],
+    ['tan', 'Tangent lines & particle motion'],
+    ['deriv', 'Finding dy/dx'],
+    ['mvt', 'Rolle & Mean Value Theorem'],
+    ['ext', 'Critical numbers & extrema'],
+    ['sketch', 'Curve sketching']
+  ];
+  const TOPIC_NAME = Object.fromEntries(TOPICS);
+
+  // flatten parts
+  const ALL = [];
+  for (const p of PAPERS) {
+    const n = p.qs.reduce((a, q) => a + q.parts.length, 0);
+    for (const q of p.qs) for (const pt of q.parts) {
+      pt.key = p.id + ':' + q.n + ':' + pt.id;
+      pt.paper = p; pt.qn = q.n;
+      pt.w = q.marks ? q.marks / q.parts.length : 50 / n;
+      ALL.push(pt);
+    }
+  }
+  const BY_KEY = Object.fromEntries(ALL.map(p => [p.key, p]));
+  function valueOf(pt) {
+    if (pt.opts) { const c = ST.mcq[pt.key]; if (c === undefined || running(pt.paper.id)) return null; return c === pt.ans ? 1 : 0; }
+    const v = ST.marks[pt.key]; return v === undefined ? null : v;
+  }
+
+  // ===================================================================== rendering
+  function partHTML(pt, inTopic) {
+    const label = inTopic ? `<a class="src" href="#${pt.paper.id}">${pt.paper.short} · Q${pt.qn} ${pt.id}</a>` : pt.id + ')';
+    let opts = '';
+    if (pt.opts) opts = '<div class="opts">' + pt.opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="letter">${'abcd'[i]})</span>${o}</button>`).join('') + '</div>';
+    const self = pt.opts ? '' : `<div class="selfmark">Mark yourself: <button data-v="1">✓ Full</button><button data-v="0.5">½ Partial</button><button data-v="0">✗ Missed</button></div>`;
+    return `<div class="part" data-key="${pt.key}"><div class="plabel">${label}</div><div class="pbody">
+      <div class="ptext">${pt.q}</div>${opts}
+      <div class="pactions"><button class="btn solbtn">Show solution</button><span class="tag">${TOPIC_NAME[pt.tag]}</span><span class="mstate"></span></div>
+      <div class="sol" hidden>${pt.sol}${self}</div></div></div>`;
+  }
+  function paperHTML(p) {
+    let h = `<div class="page paper" id="${p.id}" data-title="${p.short}">
+      <div class="sec-head"><span class="badge">${p.short}</span><div><h2>${p.title}</h2><p>${p.sub}</p></div></div>
+      ${p.intro || ''}
+      <div class="exambar" data-pid="${p.id}">
+        <button class="btn primary startbtn">⏱ Start 3-hour exam</button>
+        <span class="clock">3:00:00</span>
+        <button class="btn revealbtn">Show all solutions</button>
+        <button class="btn resetbtn">Reset marks</button>
+        <span class="score"></span>
+      </div>`;
+    for (const q of p.qs) {
+      h += `<div class="card qcard"><h3><span>Question ${q.n}</span>${q.marks ? `<span class="mk">${q.marks} marks</span>` : ''}</h3>${q.head ? `<p class="muted">${q.head}</p>` : ''}`;
+      for (const pt of q.parts) h += partHTML(pt, false);
+      h += '</div>';
+    }
+    return h + '</div>';
+  }
+  document.getElementById('papers').innerHTML = PAPERS.map(paperHTML).join('');
+
+  // nav + picker
+  const TABS = [['map', 'Exam map', 'What comes + your plan']].concat(PAPERS.map(p => [p.id, p.short, p.pick])).concat([['topics', 'By topic', 'Drill one topic, or your misses']]);
+  document.getElementById('navTabs').innerHTML = TABS.map(([id, t]) => `<a href="#${id}" data-tab="${id}">${t}</a>`).join('');
+  document.getElementById('picker').innerHTML = TABS.map(([id, t, sub]) => `<a href="#${id}" data-tab="${id}"><span class="pnum">${t}</span><span class="psub">${sub}</span><span class="pscore" data-score="${id}"></span></a>`).join('');
+
+  // topic bars
+  (function () {
+    const counts = TOPICS.map(([k, name]) => [name, ALL.filter(p => p.tag === k).length, new Set(ALL.filter(p => p.tag === k && !p.paper.predicted).map(p => p.paper.id)).size]);
+    const max = Math.max(...counts.map(c => c[1]));
+    document.getElementById('topicBars').innerHTML = counts.map(([name, n, papers]) => `<div class="bar"><span>${name}</span><div class="track"><div class="fill" style="width:${n / max * 100}%"></div></div><span class="n">${n} parts · ${papers}/6 papers</span></div>`).join('');
+  })();
+
+  // plan
+  const PLAN = [
+    ['Thu 3 Dec', 'Paper 1445 T1, untimed: try each part, then check the solution'],
+    ['Fri 4 Dec', '⏱ Paper 1445 T2, timed. Mark it.'],
+    ['Sat 5 Dec', 'Fix day: By topic → Missed. Redo every part you lost.'],
+    ['Sun 6 Dec', '⏱ Paper 1446 T1, timed. Mark it.'],
+    ['Mon 7 Dec', '⏱ Paper 1446 T2, timed. Mark it.'],
+    ['Tue 8 Dec', 'Fix day + all curve sketches (By topic → Curve sketching)'],
+    ['Wed 9 Dec', '⏱ Paper 1447 T2, timed. Mark it.'],
+    ['Thu 10 Dec', 'Fix day + dy/dx and implicit drill (By topic → Finding dy/dx)'],
+    ['Fri 11 Dec', '⏱ Predicted final, timed. Mark it.'],
+    ['Sat 12 Dec', 'Limits + Rolle/MVT drill, then retake your lowest-scoring paper'],
+    ['Sun 13 Dec', 'Fix day: By topic → Missed, everything'],
+    ['Mon 14 Dec', '🎯 Dress rehearsal: official 1447 T1, timed, real conditions. Target 46+'],
+    ['Tue 15 Dec', 'Light: re-read your misses and the cheat sheets. Sleep early.'],
+    ['Wed 16 Dec', 'EXAM. Bismillah 💪', true]
+  ];
+  document.getElementById('plan').innerHTML = PLAN.map(([d, w, ex], i) => `<li class="${ex ? 'exam' : ''}${ST.plan[i] ? ' done' : ''}">${ex ? '<span></span>' : `<input type="checkbox" data-i="${i}" ${ST.plan[i] ? 'checked' : ''} aria-label="Done: ${d}">`}<span class="d">${d}</span><span class="w">${w}</span></li>`).join('');
+  document.getElementById('plan').addEventListener('change', e => {
+    const i = e.target.dataset.i; if (i === undefined) return;
+    ST.plan[i] = e.target.checked; save(); e.target.closest('li').classList.toggle('done', e.target.checked);
+  });
+
+  // topic page
+  let topicSel = 'all', statusSel = 'all';
+  function renderTopicFilters() {
+    document.getElementById('topicFilter').innerHTML = [['all', 'All topics']].concat(TOPICS).map(([k, n]) => `<button class="chip" data-t="${k}" aria-pressed="${k === topicSel}">${n}</button>`).join('');
+    document.getElementById('statusFilter').innerHTML = [['all', 'Everything'], ['missed', '✗ / ½ Missed or partial'], ['todo', 'Not marked yet']].map(([k, n]) => `<button class="chip" data-s="${k}" aria-pressed="${k === statusSel}">${n}</button>`).join('');
+  }
+  function renderTopicList() {
+    renderTopicFilters();
+    const list = document.getElementById('topicList');
+    let h = '';
+    for (const [k, name] of TOPICS) {
+      if (topicSel !== 'all' && topicSel !== k) continue;
+      const parts = ALL.filter(p => p.tag === k && (statusSel === 'all' || (statusSel === 'missed' ? (valueOf(p) !== null && valueOf(p) < 1) : valueOf(p) === null)));
+      if (!parts.length) continue;
+      h += `<div class="card topic-card"><h3>${name} <span class="muted small">(${parts.length})</span></h3>${parts.map(p => partHTML(p, true)).join('')}</div>`;
+    }
+    list.innerHTML = h || `<p class="empty">${statusSel === 'missed' ? 'Nothing marked as missed or partial yet. Mark yourself on a paper first.' : 'Nothing left here. Well done.'}</p>`;
+    list.querySelectorAll('.part').forEach(syncPart);
+    renderMath(list, true);
+  }
+  document.getElementById('topicFilter').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { topicSel = b.dataset.t; renderTopicList(); } });
+  document.getElementById('statusFilter').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { statusSel = b.dataset.s; renderTopicList(); } });
+
+  // ===================================================================== math rendering (lazy)
+  const KOPTS = { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false };
+  function renderMath(el, skipSol) {
+    if (!window.renderMathInElement) return;
+    renderMathInElement(el, Object.assign({}, KOPTS, skipSol ? { ignoredClasses: ['sol'] } : {}));
+  }
+  function openSol(partEl) {
+    const sol = partEl.querySelector('.sol');
+    if (!sol.dataset.math) { renderMath(sol, false); sol.dataset.math = 1; }
+    sol.hidden = false;
+    partEl.querySelector('.solbtn').textContent = 'Hide solution';
+    sol.querySelectorAll('canvas.plot').forEach(drawPlot);
+  }
+  function closeSol(partEl) { partEl.querySelector('.sol').hidden = true; partEl.querySelector('.solbtn').textContent = 'Show solution'; }
+
+  // ===================================================================== syncing a part with state
+  function syncPart(el) {
+    const pt = BY_KEY[el.dataset.key], run = running(pt.paper.id);
+    el.querySelector('.solbtn').disabled = run;
+    el.querySelector('.solbtn').title = run ? 'Stop the exam clock to see solutions' : '';
+    if (run) closeSol(el);
+    if (pt.opts) {
+      const c = ST.mcq[pt.key];
+      el.querySelectorAll('.opt').forEach((b, i) => {
+        b.classList.toggle('chosen', run && c === i);
+        b.classList.toggle('right', !run && c !== undefined && i === pt.ans);
+        b.classList.toggle('wrong', !run && c === i && i !== pt.ans);
+      });
+    } else {
+      el.querySelectorAll('.selfmark button').forEach(b => b.setAttribute('aria-pressed', String(ST.marks[pt.key] === +b.dataset.v)));
+    }
+    const v = valueOf(pt), ms = el.querySelector('.mstate');
+    ms.className = 'mstate' + (v === null ? '' : v === 1 ? ' v1' : v === 0 ? ' v0' : ' v05');
+    ms.textContent = v === null ? (pt.opts && run && ST.mcq[pt.key] !== undefined ? 'answered' : '') : v === 1 ? '✓ full' : v === 0 ? '✗ missed' : '½ partial';
+  }
+  function syncKey(key) { document.querySelectorAll(`.part[data-key="${key}"]`).forEach(syncPart); updateScores(); }
+  function fmt(x) { return (Math.round(x * 10) / 10).toString(); }
+  function updateScores() {
+    for (const p of PAPERS) {
+      const parts = ALL.filter(x => x.paper === p);
+      let got = 0, marked = 0, possible = 0;
+      for (const x of parts) { const v = valueOf(x); if (v !== null) { got += v * x.w; possible += x.w; marked++; } }
+      const bar = document.querySelector(`.exambar[data-pid="${p.id}"] .score`);
+      const approx = p.marksPrinted ? '' : '≈ ';
+      bar.innerHTML = marked ? `Score: <b>${approx}${fmt(got)}</b> / ${fmt(possible)} marked <span class="muted">· ${marked}/${parts.length} parts</span>` : `<span class="muted">${parts.length} parts · mark yourself after each solution</span>`;
+      const pick = document.querySelector(`[data-score="${p.id}"]`);
+      if (pick) pick.textContent = marked === parts.length ? `${approx}${fmt(got)} / 50` : marked ? `${marked}/${parts.length} marked` : '';
+    }
+  }
+
+  // ===================================================================== timers
+  function tick() {
+    for (const p of PAPERS) {
+      const bar = document.querySelector(`.exambar[data-pid="${p.id}"]`);
+      const clock = bar.querySelector('.clock'), btn = bar.querySelector('.startbtn'), t = ST.timer[p.id];
+      if (t && Date.now() - t < EXAM_MS) {
+        const left = EXAM_MS - (Date.now() - t), h = Math.floor(left / 3600000), m = Math.floor(left / 60000) % 60, s = Math.floor(left / 1000) % 60;
+        clock.textContent = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} left`; clock.classList.add('run');
+        btn.textContent = '■ Stop & mark'; btn.classList.remove('primary');
+      } else {
+        if (t) { delete ST.timer[p.id]; save(); document.querySelectorAll(`#${p.id} .part`).forEach(syncPart); updateScores(); clock.textContent = "Time's up"; }
+        else if (clock.classList.contains('run') || clock.textContent.includes('left')) clock.textContent = '3:00:00';
+        clock.classList.remove('run'); btn.textContent = '⏱ Start 3-hour exam'; btn.classList.add('primary');
+      }
+      bar.querySelector('.revealbtn').disabled = running(p.id);
+    }
+  }
+  setInterval(tick, 1000);
+
+  // ===================================================================== events
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const solbtn = t.closest('.solbtn');
+    if (solbtn) { const part = solbtn.closest('.part'); part.querySelector('.sol').hidden ? openSol(part) : closeSol(part); return; }
+    const opt = t.closest('.opt');
+    if (opt) {
+      const part = opt.closest('.part'), pt = BY_KEY[part.dataset.key];
+      ST.mcq[pt.key] = +opt.dataset.i; save(); syncKey(pt.key);
+      if (!running(pt.paper.id)) document.querySelectorAll(`.part[data-key="${pt.key}"]`).forEach(openSol);
+      return;
+    }
+    const mk = t.closest('.selfmark button');
+    if (mk) { const key = mk.closest('.part').dataset.key; ST.marks[key] = +mk.dataset.v; save(); syncKey(key); return; }
+    const bar = t.closest('.exambar');
+    if (!bar) return;
+    const pid = bar.dataset.pid;
+    if (t.closest('.startbtn')) {
+      if (running(pid)) {
+        if (!confirm('Stop the clock? Solutions unlock and your multiple-choice answers are marked.')) return;
+        delete ST.timer[pid]; save();
+      } else {
+        const hasMarks = ALL.some(x => x.paper.id === pid && (ST.marks[x.key] !== undefined || ST.mcq[x.key] !== undefined));
+        if (hasMarks && !confirm('Start a fresh timed attempt? This clears your marks for this paper.')) return;
+        ALL.filter(x => x.paper.id === pid).forEach(x => { delete ST.marks[x.key]; delete ST.mcq[x.key]; });
+        ST.timer[pid] = Date.now(); save(); window.scrollTo({ top: document.getElementById(pid).offsetTop - 60, behavior: 'instant' });
+      }
+      document.querySelectorAll(`#${pid} .part`).forEach(syncPart); updateScores(); tick();
+    } else if (t.closest('.revealbtn')) {
+      const parts = [...document.querySelectorAll(`#${pid} .part`)];
+      const anyClosed = parts.some(p => p.querySelector('.sol').hidden);
+      parts.forEach(p => anyClosed ? openSol(p) : closeSol(p));
+      t.closest('.revealbtn').textContent = anyClosed ? 'Hide all solutions' : 'Show all solutions';
+    } else if (t.closest('.resetbtn')) {
+      if (!confirm('Clear your marks and answers for this paper?')) return;
+      ALL.filter(x => x.paper.id === pid).forEach(x => { delete ST.marks[x.key]; delete ST.mcq[x.key]; });
+      save(); document.querySelectorAll(`#${pid} .part`).forEach(syncPart); updateScores();
+    }
+  });
+
+  // ===================================================================== router
+  const pages = [...document.querySelectorAll('.page')];
+  const rendered = new Set();
+  function showPage(id) {
+    if (!document.getElementById(id) || !document.getElementById(id).classList.contains('page')) id = 'map';
+    pages.forEach(p => p.classList.toggle('active', p.id === id));
+    document.querySelectorAll('[data-tab]').forEach(a => { if (a.dataset.tab === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const page = document.getElementById(id);
+    if (id === 'topics') renderTopicList();
+    else if (!rendered.has(id)) { renderMath(page, true); rendered.add(id); }
+    page.querySelectorAll('.sol:not([hidden]) canvas.plot').forEach(drawPlot);
+    const nav = document.querySelector(`nav.toc [data-tab="${id}"]`); if (nav) nav.scrollIntoView({ block: 'nearest', inline: 'center' });
+    try { localStorage.setItem('math101-last', JSON.stringify({ href: 'past_finals.html#' + id, title: page.dataset.title })); } catch (e) {}
+  }
+  function route() {
+    const id = (location.hash || '#map').slice(1);
+    showPage(id);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  window.addEventListener('hashchange', route);
+
+  function toggleTheme() {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('math101-theme', t); } catch (e) {}
+    document.querySelectorAll('.sol:not([hidden]) canvas.plot').forEach(drawPlot);
+  }
+  let rq = false;
+  window.addEventListener('resize', () => { if (rq) return; rq = true; requestAnimationFrame(() => { rq = false; document.querySelectorAll('.sol:not([hidden]) canvas.plot').forEach(drawPlot); }); });
+
+  document.querySelectorAll('.part').forEach(syncPart);
+  updateScores(); tick();
+  function boot() { route(); }
+  if (window.renderMathInElement) boot(); else window.addEventListener('load', boot);
+  </script>
+</body>
+</html>

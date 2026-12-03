@@ -123,6 +123,7 @@ PAPERS.push({
 PAPERS.push({
   id: 'p1447-2', order: 5, short: '1447 T2', pick: 'Second term 1447', marksPrinted: true,
   title: 'Final Exam 1447H · Second Semester', sub: '50 marks · 3 hours (same mark split as Term 1)',
+  intro: `<div class="note"><b>Your teacher sent this paper.</b> It's the newest real final. Do it on the printed copy, with a pen, timed, before your teacher goes over it in class. Don't open these solutions first.</div>`,
   qs: [
     { n: 1, marks: 4, head: 'Choose the correct answer.', parts: [
       { id: '1', tag: 'ch1', q: R`The solution set of the inequality \(2x+3\le5\) is:`,

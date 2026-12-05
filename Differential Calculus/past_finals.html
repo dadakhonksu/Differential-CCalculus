@@ -161,6 +161,10 @@
     .plan .d { font-weight: 800; font-size: .85rem; color: var(--muted); }
     .plan li.done .w { text-decoration: line-through; color: var(--muted); }
     .plan li.exam .d, .plan li.exam .w { color: var(--accent); font-weight: 800; }
+    .plan li.today { background: var(--accent-soft); outline: 2px solid var(--accent); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
+    .plan li.past:not(.done):not(.today) .w { color: var(--muted); }
+    .plan .todaytag { display: block; width: fit-content; margin-top: 3px; font-size: .62rem; letter-spacing: .08em; background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 8px; }
+    .plan .plango { font-weight: 700; white-space: nowrap; text-decoration: none; }
     @media (max-width: 520px) { .plan li { grid-template-columns: 22px 1fr; } .plan .w { grid-column: 2; } }
 
     .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
@@ -392,6 +396,7 @@
   }
   const plotHTML = k => `<canvas class="plot" data-plot="${k}" aria-label="Sketch of the curve"></canvas>`;
 </script>
+<script src="final_plan.js"></script>
 <script src="past_finals_data.js"></script>
 <script src="past_finals_data2.js"></script>
 <script src="past_finals_data3.js"></script>
@@ -477,28 +482,8 @@
     document.getElementById('topicBars').innerHTML = counts.map(([name, n, papers]) => `<div class="bar"><span>${name}</span><div class="track"><div class="fill" style="width:${n / max * 100}%"></div></div><span class="n">${n} parts · ${papers}/6 papers</span></div>`).join('');
   })();
 
-  // plan
-  const PLAN = [
-    ['Thu 3 Dec', '1445 T1, untimed: try each part on paper, then open the solution and mark yourself'],
-    ['Fri 4 Dec', '⏱ 1445 T2, timed. Mark it, then redo every ✗ from both 1445 papers'],
-    ['Sat 5 Dec', '⏱ 1446 T1, timed. Mark it, redo your ✗'],
-    ['Sun 6 Dec', '⏱ 1446 T2, timed. Mark it, redo your ✗'],
-    ['Mon 7 Dec', 'Fix day: By topic → Missed. Then every curve sketch (By topic → Curve sketching)'],
-    ['Tue 8 Dec', '⏱ 1447 T2, timed. Mark it, redo your ✗'],
-    ['Wed 9 Dec', '⏱ ★ Mock A, timed. Mark it, redo your ✗'],
-    ['Thu 10 Dec', 'Fix day: By topic → Missed, then Finding dy/dx + Limits from every paper'],
-    ['Fri 11 Dec', '⏱ ★ Predicted final, timed. Mark it, redo your ✗'],
-    ['Sat 12 Dec', '⏱ ★ Mock B (the hardest one), timed. Mark it, redo your ✗'],
-    ['Sun 13 Dec', '⏱ ★ Mock C, timed. Then By topic → Missed: clear the whole list'],
-    ['Mon 14 Dec', '🎯 Dress rehearsal: official 1447 T1 at the real exam time, real conditions. Target 46+'],
-    ['Tue 15 Dec', 'Light day: only your Missed list + the 46 rules. No new papers. Pack pens, ID, calculator rules. Sleep early.'],
-    ['Wed 16 Dec', 'EXAM. Bismillah 💪', true]
-  ];
-  document.getElementById('plan').innerHTML = PLAN.map(([d, w, ex], i) => `<li class="${ex ? 'exam' : ''}${ST.plan[i] ? ' done' : ''}">${ex ? '<span></span>' : `<input type="checkbox" data-i="${i}" ${ST.plan[i] ? 'checked' : ''} aria-label="Done: ${d}">`}<span class="d">${d}</span><span class="w">${w}</span></li>`).join('');
-  document.getElementById('plan').addEventListener('change', e => {
-    const i = e.target.dataset.i; if (i === undefined) return;
-    ST.plan[i] = e.target.checked; save(); e.target.closest('li').classList.toggle('done', e.target.checked);
-  });
+  // plan (shared with the hub through final_plan.js)
+  renderFinalPlan(document.getElementById('plan'), d => !!ST.plan[d], (d, v) => { ST.plan[d] = v; save(); }, pid => '#' + pid);
 
   // topic page
   let topicSel = 'all', statusSel = 'all';

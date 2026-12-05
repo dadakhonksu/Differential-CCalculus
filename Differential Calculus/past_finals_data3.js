@@ -5,7 +5,7 @@ const MOCK_SUB = 'Written for you in the exact 1447 format: 50 marks, 3 hours. N
 PAPERS.push({
   id: 'mockA', order: 6.1, short: '★ Mock A', pick: 'Mock final, new numbers', marksPrinted: true, predicted: true,
   title: 'Mock Final A · 1447 template', sub: MOCK_SUB,
-  intro: `<div class="note"><b>Mock A.</b> Same six questions as the real paper, new numbers. Do it timed on Wednesday 9 December.</div>`,
+  intro: `<div class="note"><b>Mock A.</b> Same six questions as the real paper, new numbers. Do it timed on Thursday 10 December.</div>`,
   qs: [
     { n: 1, marks: 4, head: 'Choose the only correct answer.', parts: [
       { id: '1', tag: 'ch1', q: R`The solution set of \(|2x-1|\lt 5\) is:`, opts: [R`\((-3,2)\)`, R`\([-2,3]\)`, R`\((-2,3)\)`, R`\((-\infty,3)\)`], ans: 2,

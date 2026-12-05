@@ -60,6 +60,21 @@
     ol.plan { margin: 0; padding-left: 1.3em; }
     ol.plan li { margin: 6px 0; }
     .plan-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+    .plan { list-style: none; padding: 0; margin: 0; }
+    .plan li { display: grid; grid-template-columns: 22px 104px 1fr; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .plan li:last-child { border-bottom: 0; }
+    .plan input { width: 18px; height: 18px; accent-color: var(--accent); margin-top: 3px; }
+    .plan .d { font-weight: 800; font-size: .85rem; color: var(--muted); }
+    .plan li.done .w { text-decoration: line-through; color: var(--muted); }
+    .plan li.exam .d, .plan li.exam .w { color: var(--accent); font-weight: 800; }
+    .plan li.today { background: var(--accent-soft); outline: 2px solid var(--accent); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
+    .plan li.past:not(.done):not(.today) .w { color: var(--muted); }
+    .plan .todaytag { display: block; width: fit-content; margin-top: 3px; font-size: .62rem; letter-spacing: .08em; background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 8px; }
+    .plan .plango { font-weight: 700; white-space: nowrap; text-decoration: none; }
+    @media (max-width: 520px) { .plan li { grid-template-columns: 22px 1fr; } .plan .w { grid-column: 2; } }
+    .plan-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
+    .plan-head h3 { margin: 0; font-size: 1.2rem; }
+    .countdown { font-weight: 900; color: var(--accent); }
     footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 34px 0 50px; }
   </style>
 </head>
@@ -76,6 +91,13 @@
       <p>Learn each chapter with interactive visual guides, then test yourself with drills and full timed mock exams.</p>
       <a class="continue" id="continue" href="#"><small>Continue where you left off</small><b id="continueTitle"></b> &rarr;</a>
     </header>
+
+    <h2>Your plan to the final</h2>
+    <div class="plan-card" id="finalPlan" style="border:2px solid var(--accent)">
+      <div class="plan-head"><h3>Math 101 final: Wednesday 16 December</h3><span class="countdown" id="countdown"></span></div>
+      <p style="margin:0 0 10px;color:var(--muted);font-size:.93rem">One timed paper a day on <a href="past_finals.html">Past Finals</a>: write on paper, mark yourself, then redo every ✗ that evening without looking. Tick each day when it's done.</p>
+      <ul class="plan" id="plan"></ul>
+    </div>
 
     <h2>Visual chapter guides</h2>
     <div class="grid">
@@ -143,7 +165,18 @@
 
     <footer>Math 101 Differential Calculus &bull; Study Hub</footer>
   </div>
+  <script src="final_plan.js"></script>
   <script>
+    (function () {
+      const KEY = 'math101-pf';
+      const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
+      renderFinalPlan(document.getElementById('plan'),
+        d => !!(load().plan || {})[d],
+        (d, v) => { const st = load(); st.plan = st.plan || {}; st.plan[d] = v; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} },
+        pid => 'past_finals.html#' + pid);
+      const n = planDaysLeft();
+      document.getElementById('countdown').textContent = n > 1 ? n + ' days left' : n === 1 ? 'Tomorrow!' : n === 0 ? 'Today. Bismillah 💪' : '';
+    })();
     try {
       const last = JSON.parse(localStorage.getItem('math101-last') || 'null');
       if (last && /^(chapter[34][\w]*|past_finals)\.html#[\w-]+$/.test(last.href)) {

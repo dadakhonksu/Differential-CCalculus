@@ -127,7 +127,7 @@ PAPERS.push({
 PAPERS.push({
   id: 'p1445-1', order: 1, short: '1445 T1', pick: 'Start here (untimed)',
   title: 'Final Exam 1445H · First Semester', sub: OLD_SUB,
-  intro: `<div class="tip"><b>Day 1.</b> Do this one untimed: try each part on paper first, then open its solution and mark yourself.</div>`,
+  intro: `<div class="tip"><b>Day 1 (Sat 5 Dec).</b> Do it timed, on paper. It's your starting point, so don't worry about the score. Then mark yourself honestly and redo every ✗ tonight.</div>`,
   qs: [
     { n: 1, parts: [
       { id: 'A', tag: 'ch1', q: R`Show that \(f(x)=3x+1\) is a one-to-one function.`, sol: R`\[f(x_1)=f(x_2)\Rightarrow3x_1+1=3x_2+1\Rightarrow x_1=x_2\]${ans('One-to-one')}` },

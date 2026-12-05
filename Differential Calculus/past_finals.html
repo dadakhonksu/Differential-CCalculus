@@ -202,10 +202,20 @@
     .rvhist { display: inline-flex; gap: 4px; flex-wrap: wrap; font-size: .75rem; color: var(--muted); }
     .rvhist i { font-style: normal; font-weight: 800; border-radius: 6px; padding: 0 6px; border: 1px solid var(--border); }
     .rvhist i.y { color: var(--good); } .rvhist i.n { color: var(--bad); }
+    details.fbox { margin-top: 10px; border: 1px solid color-mix(in srgb, var(--c-f) 40%, transparent); background: var(--c-f-soft); border-radius: 10px; padding: 0 14px; }
+    details.fbox > summary { cursor: pointer; font-weight: 700; font-size: .9rem; padding: 9px 0; list-style-position: inside; }
+    details.fbox[open] > summary { border-bottom: 1px dashed color-mix(in srgb, var(--c-f) 40%, transparent); }
+    .fcard { padding: 8px 0 6px; overflow-x: auto; }
+    .fcard + .fcard { border-top: 1px dashed color-mix(in srgb, var(--c-f) 30%, transparent); }
+    .fcard h4 { margin: 2px 0 4px; font-size: .92rem; color: var(--c-f); }
+    .fcard ul, .fcard ol { margin: 0; padding-left: 1.3em; font-size: .92rem; }
+    .fcard li { margin: 3px 0; }
+    .fcard p { font-size: .92rem; margin: .3em 0; }
+    #rvSheet .fcard { break-inside: avoid; }
     .katex { font-size: 1.06em; }
     footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30px 0 50px; }
     @media (max-width: 600px) { .card { padding: 16px; } h2 { font-size: 1.3rem; } .part { grid-template-columns: 2em 1fr; } }
-    @media print { nav.toc, .exambar, .btn, .selfmark, .rvact, #rvFilter { display: none !important; } .sol[hidden] { display: block !important; } }
+    @media print { nav.toc, .exambar, .btn, .selfmark, .rvact, #rvFilter, #rvTopic { display: none !important; } details.fbox > *:not(summary) { display: block !important; } .sol[hidden] { display: block !important; } }
   </style>
 </head>
 <body>
@@ -310,8 +320,9 @@
       <div class="card">
         <div class="rvstats" id="rvStats"></div>
         <div class="tip"><b>How a part leaves this list:</b> redo it on a blank sheet with the solution closed. Got it alone? Press <b>✓ Solved it alone</b>. Do that on <b>two different days</b> and it counts as <b>mastered</b>. Still stuck? Press <b>✗ Still stuck</b>, read the solution, and try again tomorrow.</div>
-        <p class="muted small" style="margin:6px 0 0">Write the trick in the note box in your own words (e.g. “√ → check +∞ and −∞ separately”). Read your notes again on 15 December. Everything is saved in this browser.</p>
+        <p class="muted small" style="margin:6px 0 0">Each part shows the <b>formulas &amp; theorems</b> it needs: read them <i>before</i> you redo it if you were stuck, and <i>after</i> if you weren’t. The <b>formula sheet</b> below collects all of them for your list. Write the trick in the note box in your own words (e.g. “√ → check +∞ and −∞ separately”). Read your notes and the sheet again on 15 December. Everything is saved in this browser.</p>
       </div>
+      <details class="fbox" id="rvSheet" style="display:none"><summary>📘 Formula sheet for everything on your list</summary><div></div></details>
       <div class="filters" id="rvFilter"></div>
       <div class="filters" id="rvTopic"></div>
       <div id="rvList"></div>
@@ -438,6 +449,7 @@
   const plotHTML = k => `<canvas class="plot" data-plot="${k}" aria-label="Sketch of the curve"></canvas>`;
 </script>
 <script src="final_plan.js"></script>
+<script src="review_formulas.js"></script>
 <script src="past_finals_data.js"></script>
 <script src="past_finals_data2.js"></script>
 <script src="past_finals_data3.js"></script>
@@ -575,6 +587,17 @@
   const RV_LABEL = { new: 'Redo it alone', stuck: 'Still stuck: try again tomorrow', once: 'Fixed once: redo on another day', mastered: '✓ Mastered' };
   function rvDue(it) { const s = rvStatus(it); if (s === 'mastered') return false; const t = it.tries; return !t.length || t[t.length - 1].d !== today(); }
   let rvSel = 'due', rvTop = 'all';
+  function rvFormulas(pt) {
+    const q = pt.paper.qs.find(x => x.n === pt.qn);
+    const text = [q && q.head, pt.q, pt.sol, (pt.opts || []).join(' ')].join(' ');
+    let cards = formulasFor(pt.tag, text, pt.q);
+    // an asymptote part of a curve sketch needs the asymptote rules, not the derivative cards
+    if (/asymptot/i.test(pt.q) && cards.some(c => c.id === 'asym')) cards = cards.filter(c => c.id !== 'drules' && c.id !== 'crit');
+    // the specific theorems this question matched first, the general topic cards after
+    cards = cards.filter(c => c.re || c.qfn).concat(cards.filter(c => !c.re && !c.qfn));
+    return cards.length ? cards : FORMULAS.filter(c => c.tags.includes(pt.tag));
+  }
+  const fcardHTML = c => `<div class="fcard"><h4>${c.title}</h4>${c.body}</div>`;
   function rvItems() { return Object.entries(ST.review).filter(([k]) => BY_KEY[k]).map(([k, it]) => [BY_KEY[k], it]); }
   function renderReview() {
     const items = rvItems();
@@ -601,6 +624,7 @@
         <div class="rvhead"><a class="src" href="#${pt.paper.id}">${pt.paper.short} · Q${pt.qn} ${pt.id}</a><span class="tag">${TOPIC_NAME[pt.tag]}</span>
           <span class="lost ${it.v === 0 ? 'v0' : 'v05'}">first try: ${it.v === 0 ? '✗ missed' : '½ partial'}</span><span class="st ${s}">${RV_LABEL[s]}</span></div>
         ${partHTML(pt, true, true)}
+        ${(fs => `<details class="fbox"><summary>📘 Formulas &amp; theorems for this question (${fs.length})</summary>${fs.map(fcardHTML).join('')}</details>`)(rvFormulas(pt))}
         <textarea class="rvnote" placeholder="What went wrong? Write the trick in your own words…" aria-label="Your note">${esc(it.note || '')}</textarea>
         <div class="rvact"><button class="btn ok" data-try="1">✓ Solved it alone</button><button class="btn no" data-try="0">✗ Still stuck</button>
           <span class="rvhist">${hist}</span>${it.tries.length ? '<button class="lnk" data-undo>undo last</button>' : ''}<span class="spacer" style="flex:1"></span><button class="lnk" data-rm>remove</button></div>
@@ -608,6 +632,13 @@
     }).join('') || `<p class="empty">${items.length ? (rvSel === 'due' ? 'Nothing left to redo today. Well done 💪' : 'Nothing here.') : 'Your list is empty. Do a paper, mark yourself, and everything you lose shows up here.'}</p>`;
     list.querySelectorAll('.part').forEach(syncPart);
     renderMath(list, true);
+    // one sheet with every card needed by the parts you have not mastered yet, in library order
+    const need = new Set(); items.filter(([, it]) => rvStatus(it) !== 'mastered').forEach(([pt]) => rvFormulas(pt).forEach(c => need.add(c)));
+    const sheet = document.getElementById('rvSheet');
+    sheet.style.display = need.size ? '' : 'none';
+    const body = FORMULAS.filter(c => need.has(c)).map(fcardHTML).join('');
+    if (sheet.dataset.body !== body) { sheet.dataset.body = body; sheet.lastElementChild.innerHTML = body; renderMath(sheet.lastElementChild, false); }
+    sheet.querySelector('summary').textContent = `📘 Formula sheet for everything not mastered yet (${need.size} cards)`;
     const pick = document.querySelector('[data-score="review"]');
     if (pick) pick.textContent = due ? `${due} to redo today` : items.length ? 'all done for today ✓' : '';
   }

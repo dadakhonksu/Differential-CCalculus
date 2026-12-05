@@ -95,7 +95,8 @@
     <h2>Your plan to the final</h2>
     <div class="plan-card" id="finalPlan" style="border:2px solid var(--accent)">
       <div class="plan-head"><h3>Math 101 final: Wednesday 16 December</h3><span class="countdown" id="countdown"></span></div>
-      <p style="margin:0 0 10px;color:var(--muted);font-size:.93rem">One timed paper a day on <a href="past_finals.html">Past Finals</a>: write on paper, mark yourself, then redo every ✗ that evening without looking. Tick each day when it's done.</p>
+      <p style="margin:0 0 10px;color:var(--muted);font-size:.93rem">One timed paper a day on <a href="past_finals.html">Past Finals</a>: write on paper, mark yourself, then redo your misses that evening in <a href="past_finals.html#review">↻ My review</a> without looking. Tick each day when it's done.</p>
+      <p id="rvDue" style="margin:0 0 10px;font-weight:700;display:none"></p>
       <ul class="plan" id="plan"></ul>
     </div>
 
@@ -139,6 +140,12 @@
         <p>All 6 real KSU finals plus 4 mock finals in the same template: 3-hour clock, out of 50, full solutions, practice by topic, and a day-by-day plan.</p>
         <span class="go">Open the past finals &rarr;</span>
       </a>
+      <a class="tile" href="past_finals.html#review">
+        <span class="icon">↻</span>
+        <h3>My review</h3>
+        <p>Every part you lost on a paper, collected automatically. Redo each one alone on two different days until it's mastered.</p>
+        <span class="go" id="rvGo">Open my review &rarr;</span>
+      </a>
       <a class="tile" href="mock_exams.html">
         <span class="icon">⏱</span>
         <h3>Full Mock Exams</h3>
@@ -175,6 +182,15 @@
         (d, v) => { const st = load(); st.plan = st.plan || {}; st.plan[d] = v; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} },
         pid => 'past_finals.html#' + pid);
       const n = planDaysLeft();
+      try {
+        const rv = load().review || {}, td = planToday();
+        const due = Object.values(rv).filter(it => {
+          const t = it.tries || []; if (t.length && !t[t.length - 1].ok) return t[t.length - 1].d !== td;
+          let i = t.length - 1; const days = new Set(); while (i >= 0 && t[i].ok) { days.add(t[i].d); i--; }
+          return days.size < 2 && (!t.length || t[t.length - 1].d !== td);
+        }).length;
+        if (due) { const el = document.getElementById('rvDue'); el.innerHTML = `↻ <a href="past_finals.html#review">${due} part${due > 1 ? 's' : ''} to redo today</a> in My review.`; el.style.display = 'block'; document.getElementById('rvGo').textContent = due + ' to redo today →'; }
+      } catch (e) {}
       document.getElementById('countdown').textContent = n > 1 ? n + ' days left' : n === 1 ? 'Tomorrow!' : n === 0 ? 'Today. Bismillah 💪' : '';
     })();
     try {

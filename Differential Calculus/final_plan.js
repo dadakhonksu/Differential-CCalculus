@@ -1,17 +1,17 @@
 // The day-by-day plan to the Math 101 final. Used by index.html and past_finals.html.
 // Ticks live in localStorage 'math101-pf' under .plan, keyed by the day label.
 const FINAL_PLAN = [
-  ['2026-12-05', 'Sat 5 Dec', 'p1445-1', '⏱ 1445 T1, timed. Your starting point: don’t worry about the score. Evening: redo every ✗'],
-  ['2026-12-06', 'Sun 6 Dec', 'p1445-2', '⏱ 1445 T2, timed. Evening: redo every ✗'],
-  ['2026-12-07', 'Mon 7 Dec', 'p1446-1', '⏱ 1446 T1, timed. Evening: redo every ✗, then all curve sketches (By topic → Curve sketching)'],
-  ['2026-12-08', 'Tue 8 Dec', 'p1446-2', '⏱ 1446 T2, timed. Evening: redo every ✗'],
-  ['2026-12-09', 'Wed 9 Dec', 'p1447-2', '⏱ 1447 T2, your teacher’s paper (do it earlier if they go over it in class). Evening: redo every ✗'],
-  ['2026-12-10', 'Thu 10 Dec', 'mockA', '⏱ ★ Mock A, timed. Evening: By topic → Missed, everything so far'],
-  ['2026-12-11', 'Fri 11 Dec', 'pred', '⏱ ★ Predicted, timed. Evening: your misses in Finding dy/dx and Limits'],
-  ['2026-12-12', 'Sat 12 Dec', 'mockB', '⏱ ★ Mock B (the hardest one), timed. Evening: redo every ✗'],
-  ['2026-12-13', 'Sun 13 Dec', 'mockC', '⏱ ★ Mock C, timed. Evening: clear the whole Missed list'],
+  ['2026-12-05', 'Sat 5 Dec', 'p1445-1', '⏱ 1445 T1, timed. Your starting point: don’t worry about the score. Evening: redo everything in My review'],
+  ['2026-12-06', 'Sun 6 Dec', 'p1445-2', '⏱ 1445 T2, timed. Evening: redo everything in My review'],
+  ['2026-12-07', 'Mon 7 Dec', 'p1446-1', '⏱ 1446 T1, timed. Evening: My review, then all curve sketches (By topic → Curve sketching)'],
+  ['2026-12-08', 'Tue 8 Dec', 'p1446-2', '⏱ 1446 T2, timed. Evening: redo everything in My review'],
+  ['2026-12-09', 'Wed 9 Dec', 'p1447-2', '⏱ 1447 T2, your teacher’s paper (do it earlier if they go over it in class). Evening: redo everything in My review'],
+  ['2026-12-10', 'Thu 10 Dec', 'mockA', '⏱ ★ Mock A, timed. Evening: My review, everything not mastered'],
+  ['2026-12-11', 'Fri 11 Dec', 'pred', '⏱ ★ Predicted, timed. Evening: My review (dy/dx and Limits first)'],
+  ['2026-12-12', 'Sat 12 Dec', 'mockB', '⏱ ★ Mock B (the hardest one), timed. Evening: redo everything in My review'],
+  ['2026-12-13', 'Sun 13 Dec', 'mockC', '⏱ ★ Mock C, timed. Evening: get My review to zero'],
   ['2026-12-14', 'Mon 14 Dec', 'p1447-1', '🎯 Dress rehearsal: official 1447 T1 at the real exam time, real conditions. Target 46+'],
-  ['2026-12-15', 'Tue 15 Dec', 'topics', 'Light day: only your Missed list + the 46 rules. No new papers. Pack pens and ID. Sleep early.'],
+  ['2026-12-15', 'Tue 15 Dec', 'review', 'Light day: only My review (read all your notes) + the 46 rules. No new papers. Pack pens and ID. Sleep early.'],
   ['2026-12-16', 'Wed 16 Dec', null, 'EXAM. Bismillah 💪', true]
 ];
 const FINAL_DATE = '2026-12-16';

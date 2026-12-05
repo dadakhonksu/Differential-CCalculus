@@ -174,10 +174,38 @@
     .topic-card .part { grid-template-columns: 1fr; }
     .topic-card .plabel { font-size: .8rem; }
     .empty { color: var(--muted); font-style: italic; }
+
+    /* my review */
+    .rvstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 6px 0 4px; }
+    .rvstat { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; background: var(--bg); }
+    .rvstat b { display: block; font-size: 1.6rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .rvstat span { font-size: .8rem; color: var(--muted); font-weight: 600; }
+    .rvstat.due b { color: var(--accent); } .rvstat.once b { color: var(--half); } .rvstat.done b { color: var(--good); }
+    .rvitem { padding: 16px 20px; }
+    .rvhead { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 4px; }
+    .rvhead .src { font-size: .85rem; }
+    .rvhead .lost { font-size: .75rem; font-weight: 800; border-radius: 999px; padding: 1px 9px; border: 1px solid currentColor; }
+    .rvhead .lost.v0 { color: var(--bad); } .rvhead .lost.v05 { color: var(--half); }
+    .rvhead .st { margin-left: auto; font-size: .78rem; font-weight: 800; border-radius: 999px; padding: 2px 10px; }
+    .st.new, .st.stuck { background: var(--accent-soft); color: var(--accent); }
+    .st.once { background: color-mix(in srgb, var(--half) 14%, transparent); color: var(--half); }
+    .st.mastered { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+    .rvitem .part { grid-template-columns: 1fr; border-top: 0; padding: 6px 0 4px; }
+    .rvitem .plabel { display: none; }
+    .rvitem .pactions .tag, .rvitem .mstate { display: none; }
+    .rvnote { width: 100%; min-height: 2.6em; resize: vertical; font: inherit; font-size: .92rem; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); margin-top: 8px; }
+    .rvnote:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .rvact { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .rvact .ok { border-color: var(--good); color: var(--good); }
+    .rvact .no { border-color: var(--bad); color: var(--bad); }
+    .rvact .lnk { background: none; border: 0; color: var(--muted); font: inherit; font-size: .8rem; cursor: pointer; text-decoration: underline; padding: 4px; }
+    .rvhist { display: inline-flex; gap: 4px; flex-wrap: wrap; font-size: .75rem; color: var(--muted); }
+    .rvhist i { font-style: normal; font-weight: 800; border-radius: 6px; padding: 0 6px; border: 1px solid var(--border); }
+    .rvhist i.y { color: var(--good); } .rvhist i.n { color: var(--bad); }
     .katex { font-size: 1.06em; }
     footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30px 0 50px; }
     @media (max-width: 600px) { .card { padding: 16px; } h2 { font-size: 1.3rem; } .part { grid-template-columns: 2em 1fr; } }
-    @media print { nav.toc, .exambar, .btn, .selfmark { display: none !important; } .sol[hidden] { display: block !important; } }
+    @media print { nav.toc, .exambar, .btn, .selfmark, .rvact, #rvFilter { display: none !important; } .sol[hidden] { display: block !important; } }
   </style>
 </head>
 <body>
@@ -250,7 +278,7 @@
       <div class="card">
         <h3>Your plan to 46+ &nbsp;<span class="muted small">(exam: Wednesday 16 December)</span></h3>
         <ul class="plan" id="plan"></ul>
-        <div class="tip"><b>Every paper day:</b> one sitting, phone in another room. Mark it the same day. Then redo every ✗ on a clean sheet <i>without</i> looking. A part only counts as fixed when you can do it cold.</div>
+        <div class="tip"><b>Every paper day:</b> one sitting, phone in another room. Mark it the same day. Then open <a href="#review">↻ My review</a> and redo every part on a clean sheet <i>without</i> looking. A part only counts as fixed when you can do it cold, on two different days.</div>
         <p class="muted small" style="margin-top:10px">Ticks are saved in this browser. Your score for each paper shows in the paper list at the top.</p>
       </div>
 
@@ -260,7 +288,7 @@
           <li><b>Timed:</b> press <b>Start 3-hour exam</b>. Solutions lock until you stop the clock, so you can't peek.</li>
           <li>Write your answers on paper, exactly as you would in the hall: every step, simplest form, interval notation.</li>
           <li>Stop the clock, open each solution and mark yourself: <b>✓ Full</b>, <b>½ Partial</b> or <b>✗ Missed</b>. Multiple choice marks itself.</li>
-          <li>Your score out of 50 shows at the top. Everything you marked ½ or ✗ appears under <a href="#topics">By topic → Missed</a> for your fix days.</li>
+          <li>Your score out of 50 shows at the top. Everything you marked ½ or ✗ goes straight into <a href="#review">↻ My review</a>. Redo those alone until each one is mastered.</li>
         </ol>
         <div class="tip"><b>The 46 rules.</b> Show every step (marks come from steps). Write the conditions for Rolle/MVT/IVT out loud. Check signs in \(f'\) and \(f''\) before the sign chart. Interval notation. Simplest form.</div>
       </div>
@@ -274,6 +302,19 @@
       <div class="filters" id="topicFilter"></div>
       <div class="filters" id="statusFilter"></div>
       <div id="topicList"></div>
+    </div>
+
+    <!-- ============================== MY REVIEW ============================== -->
+    <div class="page" id="review" data-title="My review">
+      <div class="sec-head"><span class="badge">↻</span><div><h2>My review</h2><p>Every part you marked <b>✗ Missed</b> or <b>½ Partial</b>, or got wrong in multiple choice, lands here by itself and stays here, even if you redo the paper later.</p></div></div>
+      <div class="card">
+        <div class="rvstats" id="rvStats"></div>
+        <div class="tip"><b>How a part leaves this list:</b> redo it on a blank sheet with the solution closed. Got it alone? Press <b>✓ Solved it alone</b>. Do that on <b>two different days</b> and it counts as <b>mastered</b>. Still stuck? Press <b>✗ Still stuck</b>, read the solution, and try again tomorrow.</div>
+        <p class="muted small" style="margin:6px 0 0">Write the trick in the note box in your own words (e.g. “√ → check +∞ and −∞ separately”). Read your notes again on 15 December. Everything is saved in this browser.</p>
+      </div>
+      <div class="filters" id="rvFilter"></div>
+      <div class="filters" id="rvTopic"></div>
+      <div id="rvList"></div>
     </div>
 
     <footer>Math 101 Differential Calculus &bull; Past finals 1445&ndash;1447H, questions retyped from the KSU papers, solutions written for this site</footer>
@@ -403,7 +444,7 @@
 <script>
   // ===================================================================== state
   const KEY = 'math101-pf';
-  let ST = { marks: {}, mcq: {}, timer: {}, plan: {} };
+  let ST = { marks: {}, mcq: {}, timer: {}, plan: {}, review: {} };
   try { ST = Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
   const EXAM_MS = 3 * 3600 * 1000;
@@ -440,11 +481,11 @@
   }
 
   // ===================================================================== rendering
-  function partHTML(pt, inTopic) {
+  function partHTML(pt, inTopic, noSelf) {
     const label = inTopic ? `<a class="src" href="#${pt.paper.id}">${pt.paper.short} · Q${pt.qn} ${pt.id}</a>` : pt.id + ')';
     let opts = '';
     if (pt.opts) opts = '<div class="opts">' + pt.opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="letter">${'abcd'[i]})</span>${o}</button>`).join('') + '</div>';
-    const self = pt.opts ? '' : `<div class="selfmark">Mark yourself: <button data-v="1">✓ Full</button><button data-v="0.5">½ Partial</button><button data-v="0">✗ Missed</button></div>`;
+    const self = pt.opts || noSelf ? '' : `<div class="selfmark">Mark yourself: <button data-v="1">✓ Full</button><button data-v="0.5">½ Partial</button><button data-v="0">✗ Missed</button></div>`;
     return `<div class="part" data-key="${pt.key}"><div class="plabel">${label}</div><div class="pbody">
       <div class="ptext">${pt.q}</div>${opts}
       <div class="pactions"><button class="btn solbtn">Show solution</button><span class="tag">${TOPIC_NAME[pt.tag]}</span><span class="mstate"></span></div>
@@ -471,7 +512,7 @@
   document.getElementById('papers').innerHTML = PAPERS.map(paperHTML).join('');
 
   // nav + picker
-  const TABS = [['map', 'Exam map', 'What comes + your plan']].concat(PAPERS.map(p => [p.id, p.short, p.pick])).concat([['topics', 'By topic', 'Drill one topic, or your misses']]);
+  const TABS = [['map', 'Exam map', 'What comes + your plan'], ['review', '↻ My review', 'Every part you lost, until you can do it alone']].concat(PAPERS.map(p => [p.id, p.short, p.pick])).concat([['topics', 'By topic', 'Drill one topic, or your misses']]);
   document.getElementById('navTabs').innerHTML = TABS.map(([id, t]) => `<a href="#${id}" data-tab="${id}">${t}</a>`).join('');
   document.getElementById('picker').innerHTML = TABS.map(([id, t, sub]) => `<a href="#${id}" data-tab="${id}"><span class="pnum">${t}</span><span class="psub">${sub}</span><span class="pscore" data-score="${id}"></span></a>`).join('');
 
@@ -508,6 +549,84 @@
   document.getElementById('topicFilter').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { topicSel = b.dataset.t; renderTopicList(); } });
   document.getElementById('statusFilter').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { statusSel = b.dataset.s; renderTopicList(); } });
 
+  // ===================================================================== my review
+  // ST.review[key] = { v: 0 | 0.5 (what you got first), added: 'YYYY-MM-DD', note: '', tries: [{ d, ok }] }
+  const today = planToday;
+  function rvCapture(key) {
+    const pt = BY_KEY[key], v = valueOf(pt), it = ST.review[key];
+    if (v !== null && v < 1) {
+      if (!it) ST.review[key] = { v, added: today(), note: '', tries: [] };
+      else if (!it.tries.length && it.added === today()) it.v = Math.min(it.v, v);
+      return true;
+    }
+    // marked Full by mistake-correction on the same day, before any retry: take it off again
+    if (v === 1 && it && !it.tries.length && !it.note && it.added === today()) { delete ST.review[key]; return true; }
+    return false;
+  }
+  function rvCaptureAll() { let ch = false; for (const pt of ALL) if (rvCapture(pt.key)) ch = true; for (const k of Object.keys(ST.review)) if (!BY_KEY[k]) { delete ST.review[k]; ch = true; } if (ch) save(); }
+  function rvStatus(it) {
+    const t = it.tries;
+    if (!t.length) return 'new';
+    if (!t[t.length - 1].ok) return 'stuck';
+    let i = t.length - 1; const days = new Set();
+    while (i >= 0 && t[i].ok) { days.add(t[i].d); i--; }
+    return days.size >= 2 ? 'mastered' : 'once';
+  }
+  const RV_LABEL = { new: 'Redo it alone', stuck: 'Still stuck: try again tomorrow', once: 'Fixed once: redo on another day', mastered: '✓ Mastered' };
+  function rvDue(it) { const s = rvStatus(it); if (s === 'mastered') return false; const t = it.tries; return !t.length || t[t.length - 1].d !== today(); }
+  let rvSel = 'due', rvTop = 'all';
+  function rvItems() { return Object.entries(ST.review).filter(([k]) => BY_KEY[k]).map(([k, it]) => [BY_KEY[k], it]); }
+  function renderReview() {
+    const items = rvItems();
+    const n = s => items.filter(([, it]) => s(it)).length;
+    const due = n(rvDue), notM = n(it => rvStatus(it) !== 'mastered'), once = n(it => rvStatus(it) === 'once'), mast = n(it => rvStatus(it) === 'mastered');
+    document.getElementById('rvStats').innerHTML =
+      `<div class="rvstat due"><b>${due}</b><span>to redo today</span></div>` +
+      `<div class="rvstat"><b>${notM}</b><span>not mastered yet</span></div>` +
+      `<div class="rvstat once"><b>${once}</b><span>fixed once</span></div>` +
+      `<div class="rvstat done"><b>${mast}</b><span>mastered</span></div>`;
+    document.getElementById('rvFilter').innerHTML = [['due', `Redo today (${due})`], ['open', `Not mastered (${notM})`], ['mastered', `Mastered (${mast})`], ['all', `All (${items.length})`]]
+      .map(([k, t]) => `<button class="chip" data-rv="${k}" aria-pressed="${k === rvSel}">${t}</button>`).join('');
+    const topicsHere = TOPICS.filter(([k]) => items.some(([pt, it]) => pt.tag === k && rvStatus(it) !== 'mastered'));
+    document.getElementById('rvTopic').innerHTML = topicsHere.length > 1 ? [['all', 'All topics']].concat(topicsHere.map(([k, nm]) => [k, `${nm} (${items.filter(([pt, it]) => pt.tag === k && rvStatus(it) !== 'mastered').length})`]))
+      .map(([k, t]) => `<button class="chip" data-rt="${k}" aria-pressed="${k === rvTop}">${t}</button>`).join('') : '';
+    const show = items.filter(([pt, it]) => (rvTop === 'all' || pt.tag === rvTop) &&
+      (rvSel === 'all' || (rvSel === 'due' ? rvDue(it) : rvSel === 'open' ? rvStatus(it) !== 'mastered' : rvStatus(it) === 'mastered')))
+      .sort((a, b) => (a[0].paper.order - b[0].paper.order) || (ALL.indexOf(a[0]) - ALL.indexOf(b[0])));
+    const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const list = document.getElementById('rvList');
+    list.innerHTML = show.map(([pt, it]) => {
+      const s = rvStatus(it), hist = it.tries.map(t => `<i class="${t.ok ? 'y' : 'n'}" title="${t.d}">${t.ok ? '✓' : '✗'} ${t.d.slice(8)}/${t.d.slice(5, 7)}</i>`).join('');
+      return `<div class="card rvitem" data-rk="${pt.key}">
+        <div class="rvhead"><a class="src" href="#${pt.paper.id}">${pt.paper.short} · Q${pt.qn} ${pt.id}</a><span class="tag">${TOPIC_NAME[pt.tag]}</span>
+          <span class="lost ${it.v === 0 ? 'v0' : 'v05'}">first try: ${it.v === 0 ? '✗ missed' : '½ partial'}</span><span class="st ${s}">${RV_LABEL[s]}</span></div>
+        ${partHTML(pt, true, true)}
+        <textarea class="rvnote" placeholder="What went wrong? Write the trick in your own words…" aria-label="Your note">${esc(it.note || '')}</textarea>
+        <div class="rvact"><button class="btn ok" data-try="1">✓ Solved it alone</button><button class="btn no" data-try="0">✗ Still stuck</button>
+          <span class="rvhist">${hist}</span>${it.tries.length ? '<button class="lnk" data-undo>undo last</button>' : ''}<span class="spacer" style="flex:1"></span><button class="lnk" data-rm>remove</button></div>
+      </div>`;
+    }).join('') || `<p class="empty">${items.length ? (rvSel === 'due' ? 'Nothing left to redo today. Well done 💪' : 'Nothing here.') : 'Your list is empty. Do a paper, mark yourself, and everything you lose shows up here.'}</p>`;
+    list.querySelectorAll('.part').forEach(syncPart);
+    renderMath(list, true);
+    const pick = document.querySelector('[data-score="review"]');
+    if (pick) pick.textContent = due ? `${due} to redo today` : items.length ? 'all done for today ✓' : '';
+  }
+  function rvRefresh() { if (document.getElementById('review').classList.contains('active')) renderReview(); else { const pick = document.querySelector('[data-score="review"]'); const due = rvItems().filter(([, it]) => rvDue(it)).length; if (pick) pick.textContent = due ? `${due} to redo today` : ''; } }
+  document.getElementById('rvFilter').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (b) { rvSel = b.dataset.rv; renderReview(); } });
+  document.getElementById('rvTopic').addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) { rvTop = b.dataset.rt; renderReview(); } });
+  document.getElementById('rvList').addEventListener('input', e => {
+    if (!e.target.classList.contains('rvnote')) return;
+    const it = ST.review[e.target.closest('.rvitem').dataset.rk]; if (it) { it.note = e.target.value; save(); }
+  });
+  document.getElementById('rvList').addEventListener('click', e => {
+    const card = e.target.closest('.rvitem'); if (!card) return;
+    const key = card.dataset.rk, it = ST.review[key]; if (!it) return;
+    const tr = e.target.closest('[data-try]');
+    if (tr) { it.tries.push({ d: today(), ok: tr.dataset.try === '1' }); save(); renderReview(); return; }
+    if (e.target.closest('[data-undo]')) { it.tries.pop(); save(); renderReview(); return; }
+    if (e.target.closest('[data-rm]')) { if (confirm('Remove this part from your review list?')) { delete ST.review[key]; save(); renderReview(); } }
+  });
+
   // ===================================================================== math rendering (lazy)
   const KOPTS = { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false };
   function renderMath(el, skipSol) {
@@ -543,7 +662,7 @@
     ms.className = 'mstate' + (v === null ? '' : v === 1 ? ' v1' : v === 0 ? ' v0' : ' v05');
     ms.textContent = v === null ? (pt.opts && run && ST.mcq[pt.key] !== undefined ? 'answered' : '') : v === 1 ? '✓ full' : v === 0 ? '✗ missed' : '½ partial';
   }
-  function syncKey(key) { document.querySelectorAll(`.part[data-key="${key}"]`).forEach(syncPart); updateScores(); }
+  function syncKey(key) { document.querySelectorAll(`.part[data-key="${key}"]`).forEach(syncPart); if (rvCapture(key)) save(); updateScores(); rvRefresh(); }
   function fmt(x) { return (Math.round(x * 10) / 10).toString(); }
   function updateScores() {
     for (const p of PAPERS) {
@@ -568,7 +687,7 @@
         clock.textContent = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} left`; clock.classList.add('run');
         btn.textContent = '■ Stop & mark'; btn.classList.remove('primary');
       } else {
-        if (t) { delete ST.timer[p.id]; save(); document.querySelectorAll(`#${p.id} .part`).forEach(syncPart); updateScores(); clock.textContent = "Time's up"; }
+        if (t) { delete ST.timer[p.id]; rvCaptureAll(); save(); document.querySelectorAll(`#${p.id} .part`).forEach(syncPart); updateScores(); clock.textContent = "Time's up"; }
         else if (clock.classList.contains('run') || clock.textContent.includes('left')) clock.textContent = '3:00:00';
         clock.classList.remove('run'); btn.textContent = '⏱ Start 3-hour exam'; btn.classList.add('primary');
       }
@@ -585,6 +704,7 @@
     const opt = t.closest('.opt');
     if (opt) {
       const part = opt.closest('.part'), pt = BY_KEY[part.dataset.key];
+      if (part.closest('.rvitem')) { part.querySelectorAll('.opt').forEach((b, i) => { b.classList.remove('chosen'); b.classList.toggle('right', i === pt.ans); b.classList.toggle('wrong', b === opt && i !== pt.ans); }); openSol(part); return; }
       ST.mcq[pt.key] = +opt.dataset.i; save(); syncKey(pt.key);
       if (!running(pt.paper.id)) document.querySelectorAll(`.part[data-key="${pt.key}"]`).forEach(openSol);
       return;
@@ -597,7 +717,7 @@
     if (t.closest('.startbtn')) {
       if (running(pid)) {
         if (!confirm('Stop the clock? Solutions unlock and your multiple-choice answers are marked.')) return;
-        delete ST.timer[pid]; save();
+        delete ST.timer[pid]; rvCaptureAll(); save();
       } else {
         const hasMarks = ALL.some(x => x.paper.id === pid && (ST.marks[x.key] !== undefined || ST.mcq[x.key] !== undefined));
         if (hasMarks && !confirm('Start a fresh timed attempt? This clears your marks for this paper.')) return;
@@ -626,6 +746,7 @@
     document.querySelectorAll('[data-tab]').forEach(a => { if (a.dataset.tab === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const page = document.getElementById(id);
     if (id === 'topics') renderTopicList();
+    else if (id === 'review') renderReview();
     else if (!rendered.has(id)) { renderMath(page, true); rendered.add(id); }
     page.querySelectorAll('.sol:not([hidden]) canvas.plot').forEach(drawPlot);
     const nav = document.querySelector(`nav.toc [data-tab="${id}"]`); if (nav) nav.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -647,8 +768,9 @@
   let rq = false;
   window.addEventListener('resize', () => { if (rq) return; rq = true; requestAnimationFrame(() => { rq = false; document.querySelectorAll('.sol:not([hidden]) canvas.plot').forEach(drawPlot); }); });
 
+  rvCaptureAll();
   document.querySelectorAll('.part').forEach(syncPart);
-  updateScores(); tick();
+  updateScores(); tick(); rvRefresh();
   function boot() { route(); }
   if (window.renderMathInElement) boot(); else window.addEventListener('load', boot);
   </script>

@@ -17,6 +17,13 @@ const FORMULAS = [
       <li><b>Finding \(f^{-1}\):</b> write \(y=f(x)\), solve for \(x\), then swap \(x\) and \(y\).</li>
       <li>\(D_{f^{-1}}=R_f\) and \(R_{f^{-1}}=D_f\). Check: \(f(f^{-1}(x))=x\).</li>
     </ul>` },
+  { id: 'samefn', tags: ['ch1'], re: /same/i, title: 'Are two functions the same?', body: FR`
+    <ul>
+      <li>\(f\) and \(g\) are the same only if they have the <b>same rule</b> <b>and</b> the <b>same domain</b>.</li>
+      <li>Find both domains. \(\sqrt{A}\,\sqrt{B}\) needs \(A\ge0\) <b>and</b> \(B\ge0\); \(\sqrt{AB}\) only needs \(AB\ge0\) (sign chart), so its domain can be bigger.</li>
+      <li>Answer with a reason: “not the same, because \(D_f\ne D_g\)”, plus one \(x\) that is in one domain but not the other.</li>
+      <li>This is <b>not</b> a one-to-one question: don’t use \(f(x_1)=f(x_2)\).</li>
+    </ul>` },
   { id: 'ineq', tags: ['ch1'], re: /inequalit|solution set|\|x/i, title: 'Inequalities', body: FR`
     <ul>
       <li>\(|x-a|\lt r \iff a-r\lt x\lt a+r\)</li>
@@ -200,6 +207,9 @@ const FORMULAS = [
       <li>Don’t join two intervals across an asymptote: write them separately.</li>
       <li>An inflection point must be <b>in the domain</b> and \(f''\) must <b>change sign</b> there.</li>
       <li>“None” is a valid answer. Write it with the reason (e.g. \(f'\ne0\) for all \(x\)).</li>
+      <li><b>Re-check \(f'\) and \(f''\) before the sign charts.</b> One slip there ruins every part after it. Factor \(f'\) if you can (e.g. \(3(x+1)^2\)).</li>
+      <li>A critical number is <b>not</b> automatically a max or min: \(f'\) must change sign.</li>
+      <li><b>The sketch:</b> plot the intercepts, extrema and inflection points, draw the asymptotes, then join them following the inc/dec and concavity charts. Even a rough correct shape earns marks; a blank axis earns none.</li>
     </ul>` },
   { id: 'asym', tags: ['sketch', 'lim', 'graph'], re: /asymptot/i, title: 'Asymptotes', body: FR`
     <ul>

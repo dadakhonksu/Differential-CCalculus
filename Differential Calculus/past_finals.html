@@ -202,6 +202,11 @@
     .rvhist { display: inline-flex; gap: 4px; flex-wrap: wrap; font-size: .75rem; color: var(--muted); }
     .rvhist i { font-style: normal; font-weight: 800; border-radius: 6px; padding: 0 6px; border: 1px solid var(--border); }
     .rvhist i.y { color: var(--good); } .rvhist i.n { color: var(--bad); }
+    .addrvrow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; font-size: .8rem; color: var(--muted); }
+    .addrv { font: inherit; font-size: .82rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 1px dashed var(--accent); background: var(--card); color: var(--accent); cursor: pointer; }
+    .addrv.in { border-style: solid; background: var(--accent-soft); }
+    .rvhead .lost.look { color: var(--c-f); }
+    .rvimport { border: 2px solid var(--accent); }
     details.fbox { margin-top: 10px; border: 1px solid color-mix(in srgb, var(--c-f) 40%, transparent); background: var(--c-f-soft); border-radius: 10px; padding: 0 14px; }
     details.fbox > summary { cursor: pointer; font-weight: 700; font-size: .9rem; padding: 9px 0; list-style-position: inside; }
     details.fbox[open] > summary { border-bottom: 1px dashed color-mix(in srgb, var(--c-f) 40%, transparent); }
@@ -450,6 +455,7 @@
 </script>
 <script src="final_plan.js"></script>
 <script src="review_formulas.js"></script>
+<script src="review_presets.js"></script>
 <script src="past_finals_data.js"></script>
 <script src="past_finals_data2.js"></script>
 <script src="past_finals_data3.js"></script>
@@ -498,10 +504,11 @@
     let opts = '';
     if (pt.opts) opts = '<div class="opts">' + pt.opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="letter">${'abcd'[i]})</span>${o}</button>`).join('') + '</div>';
     const self = pt.opts || noSelf ? '' : `<div class="selfmark">Mark yourself: <button data-v="1">✓ Full</button><button data-v="0.5">½ Partial</button><button data-v="0">✗ Missed</button></div>`;
+    const addrv = noSelf ? '' : `<div class="addrvrow"><button class="addrv">↻ Add to My review</button><span>Got it right, but only after looking up a formula or the book? Add it anyway.</span></div>`;
     return `<div class="part" data-key="${pt.key}"><div class="plabel">${label}</div><div class="pbody">
       <div class="ptext">${pt.q}</div>${opts}
       <div class="pactions"><button class="btn solbtn">Show solution</button><span class="tag">${TOPIC_NAME[pt.tag]}</span><span class="mstate"></span></div>
-      <div class="sol" hidden>${pt.sol}${self}</div></div></div>`;
+      <div class="sol" hidden>${pt.sol}${self}${addrv}</div></div></div>`;
   }
   function paperHTML(p) {
     let h = `<div class="page paper" id="${p.id}" data-title="${p.short}">
@@ -572,7 +579,7 @@
       return true;
     }
     // marked Full by mistake-correction on the same day, before any retry: take it off again
-    if (v === 1 && it && !it.tries.length && !it.note && it.added === today()) { delete ST.review[key]; return true; }
+    if (v === 1 && it && !it.why && !it.tries.length && !it.note && it.added === today()) { delete ST.review[key]; return true; }
     return false;
   }
   function rvCaptureAll() { let ch = false; for (const pt of ALL) if (rvCapture(pt.key)) ch = true; for (const k of Object.keys(ST.review)) if (!BY_KEY[k]) { delete ST.review[k]; ch = true; } if (ch) save(); }
@@ -618,11 +625,12 @@
       .sort((a, b) => (a[0].paper.order - b[0].paper.order) || (ALL.indexOf(a[0]) - ALL.indexOf(b[0])));
     const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const list = document.getElementById('rvList');
-    list.innerHTML = show.map(([pt, it]) => {
+    const imp = window.RV_IMPORTED ? `<div class="card rvimport"><b>✓ Added ${RV_IMPORTED.n} part${RV_IMPORTED.n === 1 ? '' : 's'} from ${RV_IMPORTED.title}.</b> <span class="muted small">Each one has a note saying exactly what went wrong. Read it, open the formula box, then redo the part on a blank sheet.</span></div>` : '';
+    list.innerHTML = imp + show.map(([pt, it]) => {
       const s = rvStatus(it), hist = it.tries.map(t => `<i class="${t.ok ? 'y' : 'n'}" title="${t.d}">${t.ok ? '✓' : '✗'} ${t.d.slice(8)}/${t.d.slice(5, 7)}</i>`).join('');
       return `<div class="card rvitem" data-rk="${pt.key}">
         <div class="rvhead"><a class="src" href="#${pt.paper.id}">${pt.paper.short} · Q${pt.qn} ${pt.id}</a><span class="tag">${TOPIC_NAME[pt.tag]}</span>
-          <span class="lost ${it.v === 0 ? 'v0' : 'v05'}">first try: ${it.v === 0 ? '✗ missed' : '½ partial'}</span><span class="st ${s}">${RV_LABEL[s]}</span></div>
+          <span class="lost ${it.why === 'looked' ? 'look' : it.v === 0 ? 'v0' : 'v05'}">first try: ${it.why === 'looked' ? 'looked it up' : it.v === 0 ? '✗ missed' : '½ partial'}</span><span class="st ${s}">${RV_LABEL[s]}</span></div>
         ${partHTML(pt, true, true)}
         ${(fs => `<details class="fbox"><summary>📘 Formulas &amp; theorems for this question (${fs.length})</summary>${fs.map(fcardHTML).join('')}</details>`)(rvFormulas(pt))}
         <textarea class="rvnote" placeholder="What went wrong? Write the trick in your own words…" aria-label="Your note">${esc(it.note || '')}</textarea>
@@ -689,6 +697,8 @@
     } else {
       el.querySelectorAll('.selfmark button').forEach(b => b.setAttribute('aria-pressed', String(ST.marks[pt.key] === +b.dataset.v)));
     }
+    const ab = el.querySelector('.addrv');
+    if (ab) { const inRv = !!ST.review[pt.key]; ab.classList.toggle('in', inRv); ab.textContent = inRv ? '✓ In My review' : '↻ Add to My review'; }
     const v = valueOf(pt), ms = el.querySelector('.mstate');
     ms.className = 'mstate' + (v === null ? '' : v === 1 ? ' v1' : v === 0 ? ' v0' : ' v05');
     ms.textContent = v === null ? (pt.opts && run && ST.mcq[pt.key] !== undefined ? 'answered' : '') : v === 1 ? '✓ full' : v === 0 ? '✗ missed' : '½ partial';
@@ -739,6 +749,12 @@
       ST.mcq[pt.key] = +opt.dataset.i; save(); syncKey(pt.key);
       if (!running(pt.paper.id)) document.querySelectorAll(`.part[data-key="${pt.key}"]`).forEach(openSol);
       return;
+    }
+    const ab = t.closest('.addrv');
+    if (ab) {
+      const key = ab.closest('.part').dataset.key;
+      if (ST.review[key]) { location.hash = '#review'; return; }
+      ST.review[key] = { v: 0.5, added: today(), note: '', tries: [], why: 'looked' }; save(); syncKey(key); return;
     }
     const mk = t.closest('.selfmark button');
     if (mk) { const key = mk.closest('.part').dataset.key; ST.marks[key] = +mk.dataset.v; save(); syncKey(key); return; }
@@ -800,6 +816,20 @@
   window.addEventListener('resize', () => { if (rq) return; rq = true; requestAnimationFrame(() => { rq = false; document.querySelectorAll('.sol:not([hidden]) canvas.plot').forEach(drawPlot); }); });
 
   rvCaptureAll();
+  (function () {
+    const id = new URLSearchParams(location.search).get('import');
+    if (!id || !window.REVIEW_PRESETS || !REVIEW_PRESETS[id]) return;
+    let n = 0;
+    for (const [key, v, note, why] of REVIEW_PRESETS[id].items) {
+      if (!BY_KEY[key]) continue;
+      const it = ST.review[key];
+      if (!it) { ST.review[key] = { v, added: today(), note, tries: [], why: why || 'marked' }; n++; }
+      else { it.v = Math.min(it.v, v); if (!it.note) it.note = note; else if (!it.note.includes(note)) it.note += '\n' + note; if (why && !it.why) it.why = why; }
+    }
+    save();
+    history.replaceState(null, '', location.pathname + '#review');
+    window.RV_IMPORTED = { title: REVIEW_PRESETS[id].title, n };
+  })();
   document.querySelectorAll('.part').forEach(syncPart);
   updateScores(); tick(); rvRefresh();
   function boot() { route(); }

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to sketch the curve · Math 101</title>
+  <script>
+    (function () {
+      let t = null;
+      try { t = localStorage.getItem('math101-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+    function toggleTheme() {
+      const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+      try { localStorage.setItem('math101-theme', t); } catch (e) {}
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f5f5f6; --fg: #18181b; --card: #ffffff; --border: #e2e2e6; --muted: #6b6b75;
+      --accent: #dc2626; --accent-soft: #fef2f2; --blue: #2563eb; --blue-soft: rgba(37, 99, 235, .1);
+      --green: #16a34a; --amber: #d97706; --grid: #ececf0;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0c0c0e; --fg: #f4f4f5; --card: #17171a; --border: #2c2c31; --muted: #a1a1aa;
+      --accent: #f87171; --accent-soft: rgba(248, 113, 113, .1); --blue: #60a5fa; --blue-soft: rgba(96, 165, 250, .12);
+      --green: #4ade80; --amber: #fbbf24; --grid: #222227;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 16px; }
+    a { color: var(--accent); }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0 14px; }
+    .btn { font: inherit; font-size: .85rem; font-weight: 600; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); }
+    .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin: 14px 0; }
+    h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 900; letter-spacing: -.02em; margin: 0 0 .2em; line-height: 1.15; }
+    h2 { font-size: 1.25rem; margin: 0 0 8px; }
+    h3 { font-size: 1rem; margin: 14px 0 6px; }
+    .muted { color: var(--muted); }
+    .kicker { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .fn { font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 1.15em; }
+    ol.five { margin: 6px 0 0; padding-left: 1.4em; }
+    ol.five li { margin: 4px 0; }
+    .shapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+    .shape { border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .shape svg { width: 100%; max-width: 140px; height: 90px; }
+    .shape b { display: block; font-size: .95rem; }
+    .shape .sg { font-family: ui-monospace, Consolas, monospace; font-size: .85rem; color: var(--muted); }
+    .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .plotbox { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
+    .plotbox svg { display: block; width: 100%; height: auto; }
+    .say { min-height: 5.5em; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+    .say b:first-child { color: var(--accent); }
+    table.chart { border-collapse: collapse; width: 100%; font-size: .92rem; margin: 8px 0; }
+    table.chart th, table.chart td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; }
+    table.chart th { background: var(--bg); }
+    table.chart tr.hl td { background: var(--blue-soft); }
+    .plus { color: var(--green); font-weight: 800; }
+    .minus { color: var(--accent); font-weight: 800; }
+    .two { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 760px) { .two { grid-template-columns: 1.35fr 1fr; align-items: start; } }
+    .mist { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .mist > div { border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .mist svg { width: 100%; height: 110px; }
+    .bad { color: var(--accent); font-weight: 800; }
+    .good { color: var(--green); font-weight: 800; }
+    ul.check { list-style: none; padding: 0; margin: 6px 0 0; }
+    ul.check li { padding: 3px 0 3px 1.6em; position: relative; }
+    ul.check li::before { content: "☐"; position: absolute; left: 0; color: var(--accent); }
+    @media print { .bar, .steps { display: none; } .card { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <a class="btn" href="index.html">&larr; Hub</a>
+    <div style="display:flex;gap:8px">
+      <a class="btn" href="past_finals.html#review">↻ My review</a>
+      <button class="btn" onclick="toggleTheme()">◐</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Q6 · last part</div>
+    <h1>How to sketch the curve (the basics)</h1>
+    <p class="muted" style="margin:0">The sketch is <b>not new maths</b>. It is one picture of the answers you already wrote in the earlier parts. Do the 5 basics below and you get the marks, even if your curve is a bit ugly.</p>
+    <ol class="five">
+      <li><b>Dashed lines:</b> draw every VA and HA (or slant) as dashed lines.</li>
+      <li><b>Dots:</b> plot the intercepts, the local max/min and the inflection points. Find each y by putting x into <b>f</b>, not f′.</li>
+      <li><b>Table:</b> for each interval, put the f′ sign and the f″ sign together to get the shape.</li>
+      <li><b>Join:</b> go left to right through the dots, following each interval's shape. Make it smooth with no corners.</li>
+      <li><b>Ends:</b> near a VA, shoot up or down beside the dashed line. At the far ends, follow your limits (settle onto the HA).</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>The 4 shapes (sign of f′ and f″ together)</h2>
+    <p class="muted" style="margin:0">f′ says <b>up or down</b> (rising or falling). f″ says <b>which way it bends</b> (∪ holds water, ∩ spills it).</p>
+    <div class="shapes" id="shapes"></div>
+  </div>
+
+  <div class="card" id="ex1"></div>
+  <div class="card" id="ex2"></div>
+
+  <div class="card">
+    <h2>Mistakes that lose sketch marks</h2>
+    <div class="mist" id="mist"></div>
+  </div>
+
+  <div class="card">
+    <h2>30-second check before you move on</h2>
+    <ul class="check">
+      <li>Every dot from the earlier parts is on the picture, with its coordinates written.</li>
+      <li>The curve really goes through each dot.</li>
+      <li>It rises where f′ is + and falls where f′ is −.</li>
+      <li>It is ∪ where f″ is + and ∩ where f″ is −, and the bending flips at each inflection point.</li>
+      <li>It never touches a VA. Its ends match the limits / HA.</li>
+      <li>Max and min are smooth hills and valleys, not sharp corners.</li>
+    </ul>
+    <p class="muted" style="margin-bottom:0">If an earlier part was wrong, still sketch from <b>your own</b> answers. Matching your own work earns follow-through marks. A blank axis earns zero.</p>
+  </div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- small shape glyphs ---------- */
+const SHAPES = [
+  { f1: '+', f2: '+', name: 'Rising, bending up', fn: t => t * t, x0: 0.15, x1: 1 },
+  { f1: '+', f2: '−', name: 'Rising, bending down ∩', fn: t => -(1 - t) * (1 - t), x0: 0, x1: 0.85 },
+  { f1: '−', f2: '+', name: 'Falling, bending up ∪', fn: t => (1 - t) * (1 - t), x0: 0, x1: 0.85 },
+  { f1: '−', f2: '−', name: 'Falling, bending down', fn: t => -t * t, x0: 0.15, x1: 1 }
+];
+function glyph(fn, x0, x1, w = 140, h = 90, color) {
+  const ys = []; for (let i = 0; i <= 40; i++) { const t = x0 + (x1 - x0) * i / 40; ys.push([t, fn(t)]); }
+  const lo = Math.min(...ys.map(p => p[1])), hi = Math.max(...ys.map(p => p[1]));
+  const X = t => 12 + (t - x0) / (x1 - x0) * (w - 24), Y = v => h - 10 - (v - lo) / ((hi - lo) || 1) * (h - 20);
+  const d = ys.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+  const last = ys[ys.length - 1], prev = ys[ys.length - 3];
+  return `<svg viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/>${arrowHead(X(prev[0]), Y(prev[1]), X(last[0]), Y(last[1]), color)}</svg>`;
+}
+function arrowHead(x1, y1, x2, y2, color, s = 10) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  const p = (da) => `${(x2 - s * Math.cos(a + da)).toFixed(1)},${(y2 - s * Math.sin(a + da)).toFixed(1)}`;
+  return `<polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${p(0.45)} ${p(-0.45)}" fill="${color}"/>`;
+}
+function renderShapes() {
+  document.getElementById('shapes').innerHTML = SHAPES.map(s =>
+    `<div class="shape">${glyph(s.fn, s.x0, s.x1, 140, 90, css('--blue'))}<b>${s.name}</b><span class="sg">f′ <span class="${s.f1 === '+' ? 'plus' : 'minus'}">${s.f1}</span> &nbsp; f″ <span class="${s.f2 === '+' ? 'plus' : 'minus'}">${s.f2}</span></span></div>`).join('');
+}
+
+/* ---------- worked examples ---------- */
+const EX = [
+  {
+    id: 'ex1', title: 'Example 1 · a polynomial (no asymptotes)',
+    fnHTML: 'f(x) = x³ − 6x² + 9x',
+    given: [
+      'f′(x) = 3x² − 12x + 9 = 3(x − 1)(x − 3) → critical numbers x = 1, 3',
+      'f″(x) = 6x − 12 → changes sign at x = 2',
+      'Intercepts: x(x − 3)² = 0 → (0, 0) and (3, 0)'
+    ],
+    f: x => x * x * x - 6 * x * x + 9 * x,
+    xr: [-1, 4.7], yr: [-2.2, 6], va: [], ha: [], ends: [[0, -1], [4, 1]],
+    pts: [
+      { x: 0, y: 0, lab: '(0, 0)', kind: 'intercept', dx: -10, dy: 18, anchor: 'end' },
+      { x: 1, y: 4, lab: 'max (1, 4)', kind: 'max', dx: 0, dy: -14, anchor: 'middle' },
+      { x: 2, y: 2, lab: 'inflection (2, 2)', kind: 'infl', dx: 12, dy: -6, anchor: 'start' },
+      { x: 3, y: 0, lab: 'min (3, 0)', kind: 'min', dx: 0, dy: 22, anchor: 'middle' }
+    ],
+    rows: [
+      ['(−∞, 1)', '+', '−', 'Rising, bending down', -1, 1],
+      ['(1, 2)', '−', '−', 'Falling, bending down', 1, 2],
+      ['(2, 3)', '−', '+', 'Falling, bending up ∪', 2, 3],
+      ['(3, ∞)', '+', '+', 'Rising, bending up', 3, 4.7]
+    ],
+    steps: [
+      ['Step 1 · Axes and dashed lines', 'Draw the x and y axes. This function is a polynomial, so it has <b>no asymptotes</b>. There are no dashed lines here.'],
+      ['Step 2 · Plot the dots', 'Put x into <b>f</b>: f(1) = 1 − 6 + 9 = 4, f(2) = 8 − 24 + 18 = 2, f(3) = 27 − 54 + 27 = 0. Plot the max, inflection, min and the intercepts, and write their coordinates.'],
+      ['Step 3 · Little shapes at each dot', 'At the max draw a small hill ∩. At the min draw a small valley ∪. At the inflection point the bending flips. Use the table: each interval\'s row tells you the shape.'],
+      ['Step 4 · Join left to right', 'Start at the far left, rising and bending down, up to the max. Then fall through the inflection point to the min, and rise again. Make it one smooth curve through every dot.'],
+      ['Step 5 · The ends', 'No asymptotes, so look at the limits: x → −∞ gives f → −∞ (down on the left), and x → +∞ gives f → +∞ (up on the right). Put arrows on the ends. Done ✓']
+    ]
+  },
+  {
+    id: 'ex2', title: 'Example 2 · a rational function (with asymptotes)',
+    fnHTML: 'f(x) = 2x / (x − 1)²',
+    given: [
+      'VA: x = 1 (the bottom is 0, the top is 2 ≠ 0).  HA: y = 0 (top degree 1 < bottom degree 2)',
+      'f′(x) = −2(x + 1)/(x − 1)³ → critical number x = −1',
+      'f″(x) = 4(x + 2)/(x − 1)⁴ → changes sign at x = −2',
+      'Intercepts: (0, 0)'
+    ],
+    f: x => 2 * x / ((x - 1) * (x - 1)),
+    xr: [-5, 4.5], yr: [-0.9, 3], va: [1], ha: [0], ends: [[-4, -1], [4, 1], [0.3, 1], [2.5, -1]],
+    pts: [
+      { x: 0, y: 0, lab: '(0, 0)', kind: 'intercept', dx: 8, dy: 18, anchor: 'start' },
+      { x: -1, y: -0.5, lab: 'min (−1, −½)', kind: 'min', dx: 0, dy: 24, anchor: 'middle' },
+      { x: -2, y: -4 / 9, lab: 'inflection (−2, −4/9)', kind: 'infl', dx: -6, dy: -14, anchor: 'end' }
+    ],
+    rows: [
+      ['(−∞, −2)', '−', '−', 'Falling, bending down', -6, -2],
+      ['(−2, −1)', '−', '+', 'Falling, bending up ∪', -2, -1],
+      ['(−1, 1)', '+', '+', 'Rising, bending up', -1, 1],
+      ['(1, ∞)', '−', '+', 'Falling, bending up ∪', 1, 5]
+    ],
+    steps: [
+      ['Step 1 · Axes and dashed lines', 'Draw the <b>VA x = 1</b> and the <b>HA y = 0</b> as dashed lines. Here the HA is the x-axis itself, so dash over it. The curve will never cross the VA.'],
+      ['Step 2 · Plot the dots', 'f(−1) = −2/4 = −½ (the min). f(−2) = −4/9 (the inflection point, a bit above the min). f(0) = 0 (the intercept). Plot and label them.'],
+      ['Step 3 · Little shapes at each dot', 'At x = −1, a small valley ∪. At x = −2 the bending flips from ∩ to ∪. Read the table: on the left it falls, then rises up to the VA, and on the right of the VA it falls again.'],
+      ['Step 4 · Join left to right', 'Left part: come in from the left, just under the x-axis, dropping slowly. Pass the inflection point, reach the min, then rise through (0, 0) and shoot <b>up</b> next to x = 1. Right part: come <b>down</b> from the top beside x = 1 and fall toward the x-axis, staying above it.'],
+      ['Step 5 · The ends', 'x → ±∞ gives f → 0, so both ends settle onto the HA. Check the sides of the VA with test points: x = 0.9 gives a big +, and x = 1.1 gives a big +, so the curve goes <b>up on both sides</b> of x = 1. Done ✓']
+    ]
+  }
+];
+
+function plotSVG(ex, step, hlRow) {
+  const W = 560, H = 380, P = 34;
+  const [x0, x1] = ex.xr, [y0, y1] = ex.yr;
+  const X = x => P + (x - x0) / (x1 - x0) * (W - 2 * P);
+  const Y = y => H - P - (y - y0) / (y1 - y0) * (H - 2 * P);
+  const c = { fg: css('--fg'), mu: css('--muted'), gr: css('--grid'), ac: css('--accent'), bl: css('--blue'), gn: css('--green'), am: css('--amber') };
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="${NS}" role="img" aria-label="${ex.fnHTML} step ${step}">`;
+  s += `<defs><clipPath id="clip-${ex.id}"><rect x="${P}" y="${P - 10}" width="${W - 2 * P}" height="${H - 2 * P + 20}"/></clipPath></defs>`;
+  // grid
+  for (let gx = Math.ceil(x0); gx <= x1; gx++) s += `<line x1="${X(gx)}" y1="${P - 10}" x2="${X(gx)}" y2="${H - P + 10}" stroke="${c.gr}" stroke-width="1"/>`;
+  for (let gy = Math.ceil(y0); gy <= y1; gy++) s += `<line x1="${P}" y1="${Y(gy)}" x2="${W - P}" y2="${Y(gy)}" stroke="${c.gr}" stroke-width="1"/>`;
+  // highlighted interval band
+  if (hlRow) { const a = Math.max(hlRow[4], x0), b = Math.min(hlRow[5], x1); s += `<rect x="${X(a)}" y="${P - 10}" width="${X(b) - X(a)}" height="${H - 2 * P + 20}" fill="${c.bl}" opacity=".10"/>`; }
+  // axes
+  s += `<line x1="${P - 8}" y1="${Y(0)}" x2="${W - P + 8}" y2="${Y(0)}" stroke="${c.mu}" stroke-width="1.6"/>`;
+  s += `<line x1="${X(0)}" y1="${H - P + 10}" x2="${X(0)}" y2="${P - 14}" stroke="${c.mu}" stroke-width="1.6"/>`;
+  s += `<text x="${W - P + 6}" y="${Y(0) - 6}" fill="${c.mu}" font-size="13">x</text><text x="${X(0) + 6}" y="${P - 14}" fill="${c.mu}" font-size="13">y</text>`;
+  for (let gx = Math.ceil(x0); gx <= x1; gx++) if (gx) s += `<text x="${X(gx)}" y="${Y(0) + 15}" fill="${c.mu}" font-size="11" text-anchor="middle">${gx}</text>`;
+  for (let gy = Math.ceil(y0); gy <= y1; gy++) if (gy) s += `<text x="${X(0) - 6}" y="${Y(gy) + 4}" fill="${c.mu}" font-size="11" text-anchor="end">${gy}</text>`;
+  // step 1: asymptotes
+  ex.va.forEach(v => { s += `<line x1="${X(v)}" y1="${P - 10}" x2="${X(v)}" y2="${H - P + 10}" stroke="${c.ac}" stroke-width="2" stroke-dasharray="7 6"/><text x="${X(v) + 6}" y="${H - P - 4}" fill="${c.ac}" font-size="13" font-weight="700">VA x = ${v}</text>`; });
+  ex.ha.forEach(h => { s += `<line x1="${P}" y1="${Y(h)}" x2="${W - P}" y2="${Y(h)}" stroke="${c.ac}" stroke-width="2" stroke-dasharray="7 6"/><text x="${P + 4}" y="${Y(h) - 8}" fill="${c.ac}" font-size="13" font-weight="700">HA y = ${h}</text>`; });
+  // curve pieces
+  const piece = (a, b, color, width, dash) => {
+    let d = '', pen = false; const n = Math.max(30, Math.round((b - a) * 120));
+    for (let i = 0; i <= n; i++) {
+      const x = a + (b - a) * i / n, y = ex.f(x);
+      const near = ex.va.some(v => Math.abs(x - v) < 1e-3);
+      if (!isFinite(y) || near || y > y1 + 3 || y < y0 - 3) { pen = false; continue; }
+      d += (pen ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1) + ' '; pen = true;
+    }
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"` : ''} clip-path="url(#clip-${ex.id})"/>`;
+  };
+  if (step >= 4) {
+    const cuts = [x0, ...ex.va.flatMap(v => [v - 1e-3, v + 1e-3]), x1].sort((a, b) => a - b);
+    for (let i = 0; i < cuts.length; i += 2) s += piece(cuts[i], cuts[i + 1], c.bl, 3.2);
+  } else if (step === 3) {
+    ex.pts.filter(p => p.kind !== 'intercept').forEach(p => { s += piece(p.x - 0.45, p.x + 0.45, c.bl, 4); });
+  }
+  // step 5: end arrows: walk outward from an inside point until the curve leaves the box
+  if (step >= 5) ex.ends.forEach(([xs, dir]) => {
+    let x = xs;
+    for (let k = 0; k < 20000; k++) {
+      const nx = x + dir * 0.002, y = ex.f(nx);
+      if (nx <= x0 || nx >= x1 || !(y >= y0 && y <= y1) || ex.va.some(v => Math.abs(nx - v) < 0.002)) break;
+      x = nx;
+    }
+    const xa = x - dir * 0.04;
+    s += arrowHead(X(xa), Y(ex.f(xa)), X(x), Y(ex.f(x)), c.ac, 14);
+  });
+  // step 2: dots
+  if (step >= 2) ex.pts.forEach(p => {
+    const col = p.kind === 'max' || p.kind === 'min' ? c.ac : p.kind === 'infl' ? c.am : c.gn;
+    s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="6" fill="${col}" stroke="${css('--card')}" stroke-width="2"/>`;
+    s += `<text x="${X(p.x) + p.dx}" y="${Y(p.y) + p.dy}" fill="${col}" font-size="13" font-weight="700" text-anchor="${p.anchor}" paint-order="stroke" stroke="${css('--card')}" stroke-width="4">${p.lab}</text>`;
+  });
+  s += `<text x="${W - P}" y="${H - 8}" fill="${c.mu}" font-size="12" text-anchor="end">${ex.fnHTML}</text>`;
+  return s + '</svg>';
+}
+
+const state = {};
+function renderEx(ex) {
+  const st = state[ex.id] || (state[ex.id] = { step: 1, hl: -1 });
+  const el = document.getElementById(ex.id);
+  const sign = v => `<span class="${v === '+' ? 'plus' : 'minus'}">${v}</span>`;
+  el.innerHTML = `
+    <h2>${ex.title}</h2>
+    <p style="margin:0" class="fn">${ex.fnHTML}</p>
+    <p class="muted" style="margin:6px 0 0;font-size:.92rem">What you already found in the earlier parts:</p>
+    <ul style="margin:4px 0 0;font-size:.92rem">${ex.given.map(g => `<li>${g}</li>`).join('')}</ul>
+    <div class="steps">${ex.steps.map((t, i) => `<button class="btn ${st.step === i + 1 ? 'on' : ''}" data-s="${i + 1}">${i + 1}</button>`).join('')}
+      <button class="btn" data-next="1">Next ▶</button></div>
+    <div class="two">
+      <div>
+        <div class="plotbox">${plotSVG(ex, st.step, st.hl >= 0 ? ex.rows[st.hl] : null)}</div>
+        <div class="say"><b>${ex.steps[st.step - 1][0]}</b><br>${ex.steps[st.step - 1][1]}</div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">The combined table (tap a row)</h3>
+        <table class="chart"><tr><th>interval</th><th>f′</th><th>f″</th><th>shape</th></tr>
+        ${ex.rows.map((r, i) => `<tr data-r="${i}" class="${st.hl === i ? 'hl' : ''}" style="cursor:pointer"><td>${r[0]}</td><td>${sign(r[1])}</td><td>${sign(r[2])}</td><td style="text-align:left">${glyphInline(r[1], r[2])} ${r[3]}</td></tr>`).join('')}
+        </table>
+        <p class="muted" style="font-size:.85rem;margin:4px 0 0">Tapping a row shades that interval on the graph. Check that the curve really has that shape there.</p>
+      </div>
+    </div>`;
+  el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st.step = +b.dataset.s; renderEx(ex); });
+  el.querySelector('[data-next]').onclick = () => { st.step = st.step % 5 + 1; renderEx(ex); };
+  el.querySelectorAll('[data-r]').forEach(tr => tr.onclick = () => { st.hl = st.hl === +tr.dataset.r ? -1 : +tr.dataset.r; if (st.step < 4) st.step = 4; renderEx(ex); });
+}
+function glyphInline(a, b) {
+  const s = SHAPES.find(x => x.f1 === a && x.f2 === b);
+  return `<span style="display:inline-block;width:36px;vertical-align:middle">${glyph(s.fn, s.x0, s.x1, 60, 36, css('--blue')).replace('<svg ', '<svg style="width:36px;height:22px" ')}</span>`;
+}
+
+/* ---------- mistakes ---------- */
+function mistakes() {
+  const ac = css('--accent'), gn = css('--green'), mu = css('--muted');
+  const box = (inner) => `<svg viewBox="0 0 240 110">${inner}</svg>`;
+  const items = [
+    ['<span class="bad">✗</span> Sharp corner at a max', '<span class="good">✓</span> A smooth hill (f′ = 0 means a flat top)',
+      box(`<polyline points="20,95 70,25 120,95" fill="none" stroke="${ac}" stroke-width="3"/><path d="M135 95 Q 185 -25 235 95" fill="none" stroke="${gn}" stroke-width="3"/>`)],
+    ['<span class="bad">✗</span> Crossing or touching the VA', '<span class="good">✓</span> Hug the dashed line and shoot off',
+      box(`<line x1="60" y1="5" x2="60" y2="105" stroke="${mu}" stroke-dasharray="5 5"/><path d="M10 90 Q 55 70 80 5" fill="none" stroke="${ac}" stroke-width="3"/><line x1="180" y1="5" x2="180" y2="105" stroke="${mu}" stroke-dasharray="5 5"/><path d="M125 92 Q 168 85 174 5" fill="none" stroke="${gn}" stroke-width="3"/>`)],
+    ['<span class="bad">✗</span> Curve misses your own dot', '<span class="good">✓</span> Go exactly through every plotted point',
+      box(`<circle cx="60" cy="22" r="5" fill="${ac}"/><path d="M10 95 Q 60 0 110 95" fill="none" stroke="${ac}" stroke-width="3"/><circle cx="185" cy="30" r="5" fill="${gn}"/><path d="M135 95 Q 185 -35 235 95" fill="none" stroke="${gn}" stroke-width="3"/>`)]
+  ];
+  document.getElementById('mist').innerHTML = items.map(m => `<div>${m[2]}<div style="font-size:.9rem">${m[0]}<br>${m[1]}</div></div>`).join('');
+}
+
+function renderAll() { renderShapes(); EX.forEach(renderEx); mistakes(); }
+renderAll();
+new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+</body>
+</html>

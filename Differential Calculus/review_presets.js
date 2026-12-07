@@ -18,5 +18,17 @@ window.REVIEW_PRESETS = {
       ['p1446-1:6:E', 0.5, 'f″ = 6x + 6 = 0 gives x = −1: concave down on (−∞, −1), up on (−1, ∞), inflection point (−1, −1). Also compute f at the point carefully: I wrote f(−3/2) = 0, but it is −9/8.'],
       ['p1446-1:6:F', 0, 'Never leave the sketch blank. Plot (0, 0) and the inflection point (−1, −1), then draw an always-increasing S-shape: concave down on the left of −1, concave up on the right.']
     ]
+  },
+  '1445t2': {
+    title: '1445 T2 (marked 7 Dec)',
+    items: [
+      ['p1445-2:2:F', 0.5, 'The answer 0 was right but the method was wrong: ∞ · 0 is NOT 0, it is indeterminate (like 0/0). For √(…) − x, multiply by the conjugate: (√(x² + 1) − x)(√(x² + 1) + x) / (√(x² + 1) + x) = 1 / (√(x² + 1) + x) → 1/∞ = 0.'],
+      ['p1445-2:3:C', 0.5, 'IVT: always finish with the conclusion line: “0 is between f(0) = −2 and f(2) = 14, so by the IVT there is c in (0, 2) with f(c) = 0.” I stated the theorem but never said f(c) = 0.'],
+      ['p1445-2:4:ii', 0.5, 'Chain rule slip: the inner derivative (x⁶ − 8)′ is 6x⁵, not 6x. Answer: 54x⁵(x⁶ − 8)⁸. Write the inner derivative on its own line first, then multiply.'],
+      ['p1445-2:4:v', 0, 'Wrong formula (I used the cos⁻¹ one). (csc⁻¹u)′ = −u′ / (|u|√(u² − 1)). With u = 1/x: y′ = 1/√(1 − x²). Shortcut: csc⁻¹(1/x) = sin⁻¹x. Learn all six inverse trig derivatives.'],
+      ['p1445-2:4:vi', 0.5, 'Implicit slip: (cos 4y)′ = −sin(4y) · 4y′. I dropped the 4 at the end. Answer: −(2x + y³) / (3xy² + 4 sin 4y). Circle every constant the chain rule brings out.'],
+      ['p1445-2:5:A', 0.5, 'Looked it up. |x − 7|: split where the INSIDE is 0 (x ≥ 7 / x < 7), not x > 0 / x < 0. Left piece 7 − x has slope −1, right piece x − 7 has slope +1. −1 ≠ 1, so NOT differentiable at 7 (a corner).', 'looked'],
+      ['p1445-2:5:B', 0.5, 'Looked it up. “f(1) = 3 is an extreme value on [0, 2]” = two equations: f(1) = 3, and f′(1) = 0 because 1 is inside (0, 2). f′(1) = 2 − a = 0 gives a = 2; 1 − 2 + b = 3 gives b = 4.', 'looked']
+    ]
   }
 };

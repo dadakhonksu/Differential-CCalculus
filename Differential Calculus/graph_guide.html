@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Read a Graph: KSU Math 101 domain, limits, continuity, differentiability</title>
+  <meta name="description" content="Illustrated guide to the graph questions on the KSU Math 101 final: domain, one-sided limits, continuity, differentiability, corners, asymptotes, Rolle from a graph, limits of f∘f. ريض 101 جامعة الملك سعود: قراءة الرسم البياني.">
+  <link rel="canonical" href="https://dadakhonksu.github.io/Differential-CCalculus/Differential%20Calculus/graph_guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="How to Read a Graph: KSU Math 101">
+  <meta property="og:url" content="https://dadakhonksu.github.io/Differential-CCalculus/Differential%20Calculus/graph_guide.html">
+  <script>
+    (function () {
+      let t = null;
+      try { t = localStorage.getItem('math101-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+    function toggleTheme() {
+      const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+      try { localStorage.setItem('math101-theme', t); } catch (e) {}
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f5f5f6; --fg: #18181b; --card: #ffffff; --border: #e2e2e6; --muted: #6b6b75;
+      --accent: #dc2626; --accent-soft: #fef2f2; --blue: #2563eb; --blue-soft: rgba(37, 99, 235, .1);
+      --green: #16a34a; --green-soft: rgba(22, 163, 74, .12); --amber: #d97706; --grid: #ececf0;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0c0c0e; --fg: #f4f4f5; --card: #17171a; --border: #2c2c31; --muted: #a1a1aa;
+      --accent: #f87171; --accent-soft: rgba(248, 113, 113, .1); --blue: #60a5fa; --blue-soft: rgba(96, 165, 250, .12);
+      --green: #4ade80; --green-soft: rgba(74, 222, 128, .12); --amber: #fbbf24; --grid: #222227;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 16px; }
+    a { color: var(--accent); }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0 14px; }
+    .btn { font: inherit; font-size: .85rem; font-weight: 600; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); }
+    .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin: 14px 0; }
+    h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 900; letter-spacing: -.02em; margin: 0 0 .2em; line-height: 1.15; }
+    h2 { font-size: 1.25rem; margin: 0 0 8px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .88rem; }
+    .kicker { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .m { font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 1.08em; white-space: nowrap; }
+    .modes { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .plotbox { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
+    .plotbox svg { display: block; width: 100%; height: auto; }
+    .say { min-height: 7em; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin: 10px 0 0; }
+    .say h3 { margin: 0 0 4px; font-size: 1rem; color: var(--accent); }
+    .say p { margin: .3em 0; }
+    .ans { background: var(--card); border: 1px dashed var(--border); border-radius: 8px; padding: 6px 10px; margin-top: 6px; }
+    .ans b:first-child { color: var(--green); }
+    .tscroll { overflow-x: auto; }
+    table.pts { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 640px; }
+    table.pts th, table.pts td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; }
+    table.pts th { background: var(--bg); }
+    table.pts td:nth-child(2) { text-align: left; }
+    table.pts tbody tr { cursor: pointer; }
+    table.pts tbody tr:hover td { background: var(--blue-soft); }
+    table.pts tr.hl td { background: var(--blue-soft); }
+    .y { color: var(--green); font-weight: 800; }
+    .n { color: var(--accent); font-weight: 800; }
+    .mist { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+    .mist > div { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .mist b.n { display: block; }
+    ul.check { list-style: none; padding: 0; margin: 6px 0 0; }
+    ul.check li { padding: 3px 0 3px 1.6em; position: relative; }
+    ul.check li::before { content: "☐"; position: absolute; left: 0; color: var(--accent); }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--muted); margin-top: 8px; }
+    .legend svg { width: 18px; height: 18px; vertical-align: -4px; }
+    @media print { .bar, .modes { display: none; } .card { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <a class="btn" href="index.html">&larr; Hub</a>
+    <div style="display:flex;gap:8px">
+      <a class="btn" href="formulas.html">📘 Formulas</a>
+      <a class="btn" href="past_finals.html#review">↻ My review</a>
+      <button class="btn" onclick="toggleTheme()">◐</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Q1 MCQ · Q4 · "use the graph below"</div>
+    <h1>How to read a graph</h1>
+    <p class="muted" style="margin:0">Every graph question on the final asks the same few things: the <b>domain</b>, <b>limits</b>, where f is <b>continuous</b>, where it is <b>differentiable</b>, the <b>asymptotes</b>, and sometimes a <b>flat tangent</b> (Rolle). They all come from a handful of <b>special points</b>. Find those first, then every answer is just reading a table.</p>
+    <div class="legend">
+      <span><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="5" fill="currentColor"/></svg> filled dot: this IS the value f(a)</span>
+      <span><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg> open circle: the curve comes here, but f(a) is NOT this</span>
+      <span><svg viewBox="0 0 18 18"><line x1="9" y1="1" x2="9" y2="17" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg> dashed line: asymptote</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>The example graph (it has every trap from the past papers)</h2>
+    <p class="muted small" style="margin:0">Pick a question type. The picture marks what matters and the box shows the answer the way you write it in the exam.</p>
+    <div class="modes" id="modes"></div>
+    <div class="plotbox" id="plot"></div>
+    <div class="say" id="say"></div>
+  </div>
+
+  <div class="card">
+    <h2>Step 1 in every graph question: the special-points table</h2>
+    <p class="muted small" style="margin:0 0 8px">Before answering anything, scan left to right and list every x where something "happens": a circle, a dot off the curve, a jump, a sharp corner, a dashed line, a flat top. Tap a row to see it on the graph.</p>
+    <div class="tscroll"><table class="pts" id="pts"></table></div>
+    <p class="muted small" style="margin:8px 0 0">Every other x is "boring": the curve is smooth there, so f is in the domain, continuous and differentiable.</p>
+  </div>
+
+  <div class="card">
+    <h2>The 4 rules</h2>
+    <ol style="margin:0;padding-left:1.3em">
+      <li><b>Domain = does f(a) have a value?</b> A filled dot or the curve itself over x = a means yes. Out of the domain: vertical asymptotes, and holes with <b>no</b> filled dot anywhere above or below.</li>
+      <li><b>The limit ignores the dot.</b> <span class="m">lim f(x)</span> is the height the curve <b>heads to</b> from each side. Left ≠ right means the limit does not exist.</li>
+      <li><b>Continuous at a</b> needs 3 things: f(a) exists, the limit exists, and they are <b>equal</b>. Jumps, holes and asymptotes all break it.</li>
+      <li><b>Differentiable at a</b> = continuous <b>and</b> smooth. So: every discontinuity, <b>plus</b> corners, cusps and vertical tangents.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Mistakes that lose graph marks</h2>
+    <div class="mist">
+      <div><b class="n">✗ Taking x out of the domain because of an open circle</b>If there is a filled dot above or below the circle, f(a) exists. x = a is IN the domain.</div>
+      <div><b class="n">✗ Using the dot for the limit</b>The limit is where the curve goes, not where the dot is. At x = 3 here: limit 1, but f(3) = −2.</div>
+      <div><b class="n">✗ Giving an interval when they ask for x-values</b>"List the x-values where…" wants numbers: x = −4. "On which intervals…" wants intervals.</div>
+      <div><b class="n">✗ Calling a corner discontinuous</b>A corner has no break. It is continuous, just not differentiable.</div>
+      <div><b class="n">✗ Forgetting the "plus corners" in differentiability</b>Start from the continuity list, then remove the corners too.</div>
+      <div><b class="n">✗ Writing VA: 4 instead of x = 4</b>Asymptotes are lines: write the equation, x = 4 and y = 2.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>30-second check before you move on</h2>
+    <ul class="check">
+      <li>I listed every special x (circles, dots, jumps, corners, dashed lines, flat tops).</li>
+      <li>Domain: I only removed asymptotes and holes with no dot.</li>
+      <li>Each limit I read from the curve, from both sides, ignoring the dot.</li>
+      <li>Continuity breaks = jumps, holes, asymptotes, dots off the curve.</li>
+      <li>Differentiability breaks = all of those plus corners.</li>
+      <li>I answered x-values with numbers and intervals with ( , ) ∪ ( , ).</li>
+    </ul>
+    <p class="muted" style="margin-bottom:0">Practise on the real ones: <a href="past_finals.html#p1447-2">1447 T2 Q4 A</a> and <a href="past_finals.html#p1445-1">1445 T1 Q1 C</a>.</p>
+  </div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// ---------- the example function ----------
+const XR = [-8.6, 9.6], YR = [-5.4, 8.4];
+const PIECES = [
+  { f: x => -x - 1, a: -8.6, b: -4, arrowA: true },            // line down to the corner, with a hole at x = -6
+  { f: x => 3 + 1.5 * (x + 4), a: -4, b: -2 },                  // up to the jump (open at (-2, 6))
+  { f: x => 4 - x * x / 4, a: -2, b: 2 },                       // hill, flat top at (0, 4)
+  { f: x => 3 - 2 * (x - 2) / (4 - x), a: 2, b: 3.995 },        // down to the VA, hole at (3, 1)
+  { f: x => 2 + 2 / (x - 4), a: 4.005, b: 9.6, arrowB: true }   // from +inf down to the HA y = 2
+];
+const DOTS = [[-2, 3], [3, -2]];
+const OPEN = [[-6, 5], [-2, 6], [3, 1]];
+const VA = 4, HA = 2;
+
+// ---------- special points ----------
+const PTS = [
+  { x: -6, y: 5, what: 'hole, <b>no</b> filled dot', dom: 0, lim: '5', fa: 'undefined', cont: 0, diff: 0, why: 'f(−6) does not exist' },
+  { x: -4, y: 3, what: 'sharp <b>corner</b>', dom: 1, lim: '3', fa: '3', cont: 1, diff: 0, why: 'corner: no single tangent' },
+  { x: -2, y: 3, what: '<b>jump</b>: open at (−2, 6), dot at (−2, 3)', dom: 1, lim: 'left 6, right 3 → <b>DNE</b>', fa: '3', cont: 0, diff: 0, why: 'left limit ≠ right limit' },
+  { x: 0, y: 4, what: 'smooth <b>flat top</b>', dom: 1, lim: '4', fa: '4', cont: 1, diff: 1, why: 'f′(0) = 0 (flat tangent)' },
+  { x: 3, y: 1, what: 'hole at (3, 1), <b>dot moved</b> to (3, −2)', dom: 1, lim: '1', fa: '−2', cont: 0, diff: 0, why: 'lim = 1 ≠ f(3) = −2' },
+  { x: 4, y: null, what: 'dashed <b>vertical asymptote</b>', dom: 0, lim: 'left −∞, right +∞', fa: 'undefined', cont: 0, diff: 0, why: 'f(4) does not exist' }
+];
+
+// ---------- question types ----------
+const MODES = [
+  { k: 'look', t: 'The graph', hl: [], h: 'First: find the special points',
+    p: `<p>Scan left to right. Here there are six: a hole at x = −6, a corner at −4, a jump at −2, a flat top at 0, a hole with a moved dot at 3, and a vertical asymptote at 4. Tap the other buttons to see how each question uses them.</p>` },
+  { k: 'dom', t: 'Domain', hl: [-6, -2, 3, 4], strip: { cut: [-6, 4], keep: [-2, 3] }, h: 'Domain: where does f have a value?',
+    p: `<p>Out: x = −6 (hole, no dot) and x = 4 (asymptote). <b>In</b>: x = −2 and x = 3, because each has a filled dot, even though there is an open circle too.</p>`,
+    a: '(−∞, −6) ∪ (−6, 4) ∪ (4, ∞)' },
+  { k: 'lim', t: 'Limits', hl: [-6, -2, 3, 4], h: 'Limits: where does the curve head? Ignore the dot.',
+    p: `<p><span class="m">lim<sub>x→−6</sub> f = 5</span> (it exists even though f(−6) doesn't). <span class="m">lim<sub>x→−2⁻</sub> f = 6</span>, <span class="m">lim<sub>x→−2⁺</sub> f = 3</span>, so <span class="m">lim<sub>x→−2</sub> f</span> <b>does not exist</b>. <span class="m">lim<sub>x→3</sub> f = 1</span> but f(3) = −2. <span class="m">lim<sub>x→4⁻</sub> f = −∞</span>, <span class="m">lim<sub>x→4⁺</sub> f = +∞</span>. Far right: <span class="m">lim<sub>x→∞</sub> f = 2</span>. Far left: <span class="m">lim<sub>x→−∞</sub> f = ∞</span>.</p>`,
+    a: 'Read each side separately; equal sides = the limit exists' },
+  { k: 'cont', t: 'Continuity', hl: [-6, -2, 3, 4], strip: { cut: [-6, -2, 3, 4] }, h: 'Continuous: no break at all',
+    p: `<p>Breaks: −6 (f undefined), −2 (jump), 3 (limit 1 ≠ f(3) = −2), 4 (asymptote). The corner at −4 is <b>not</b> a break: you can trace through it without lifting the pen.</p><p class="small muted">Exam sentence: "f is not continuous at 3 because lim f(x) = 1 ≠ f(3) = −2."</p>`,
+    a: '(−∞, −6) ∪ (−6, −2) ∪ (−2, 3) ∪ (3, 4) ∪ (4, ∞)' },
+  { k: 'diff', t: 'Differentiability', hl: [-6, -4, -2, 3, 4], strip: { cut: [-6, -4, -2, 3, 4] }, h: 'Differentiable: continuous AND smooth',
+    p: `<p>Take the continuity list and also cut out the <b>corner</b> at −4.</p>`,
+    a: '(−∞, −6) ∪ (−6, −4) ∪ (−4, −2) ∪ (−2, 3) ∪ (3, 4) ∪ (4, ∞)' },
+  { k: 'cnd', t: 'Continuous, not differentiable', hl: [-4], h: 'Continuous but not differentiable = corners',
+    p: `<p>The question wants <b>x-values</b>, not intervals. Only the corner qualifies: unbroken, but with two different slopes (−1 on the left, 1.5 on the right). Cusps and vertical tangents would count too.</p>`,
+    a: 'x = −4' },
+  { k: 'asy', t: 'Asymptotes', hl: [4], lines: true, h: 'Asymptotes: the dashed lines',
+    p: `<p>Vertical: the curve shoots to ±∞ beside x = 4. Horizontal: as x → ∞ the curve settles on y = 2 (only on the right; on the left it keeps rising, so there is no HA there).</p>`,
+    a: 'VA: x = 4 · HA: y = 2' },
+  { k: 'rolle', t: 'Flat tangent / Rolle', hl: [0], tangent: true, h: 'f′(c) = 0: tops of hills, bottoms of valleys (smooth ones)',
+    p: `<p>Rolle on [−2, 2]: f(−2) = 3 = f(2) ✓; continuous on [−2, 2] (at the left end only the right side matters, and the dot (−2, 3) is on that side) ✓; smooth inside ✓. The flat tangent is at the top.</p><p class="small muted">The bottom of the corner at −4 is NOT a flat tangent: f′(−4) does not exist.</p>`,
+    a: 'c = 0' },
+  { k: 'comp', t: 'lim f(f(x))', hl: [-4, 3], h: 'Limits of f∘f: inside first, and watch the side',
+    p: `<p><span class="m">lim<sub>x→−4</sub> f(f(x))</span>: near the corner the inside f(x) → 3, and it comes from <b>above</b> (the corner is a valley). So we need <span class="m">lim<sub>t→3⁺</sub> f(t)</span> = 1 (the curve near the hole, not the dot).</p>`,
+    a: 'lim f(f(x)) = 1   (not f(3) = −2)' }
+];
+
+// ---------- drawing ----------
+const W = 720, H = Math.round(W * (YR[1] - YR[0]) / (XR[1] - XR[0]) * 0.82), PAD = 26, STRIP = 46;
+const X = x => PAD + (x - XR[0]) / (XR[1] - XR[0]) * (W - 2 * PAD);
+const Y = y => PAD + (YR[1] - y) / (YR[1] - YR[0]) * (H - 2 * PAD);
+function arrow(x1, y1, x2, y2, col) {
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 11;
+  return `<path d="M${x2} ${y2} L${x2 - L * Math.cos(a - .45)} ${y2 - L * Math.sin(a - .45)} M${x2} ${y2} L${x2 - L * Math.cos(a + .45)} ${y2 - L * Math.sin(a + .45)}" stroke="${col}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+}
+function draw(mode, rowX) {
+  const fg = css('--fg'), mu = css('--muted'), gr = css('--grid'), bl = css('--blue'), ac = css('--accent'), gn = css('--green'), cd = css('--card');
+  const hasStrip = !!mode.strip, HH = H + (hasStrip ? STRIP : 0);
+  let s = `<svg viewBox="0 0 ${W} ${HH}" xmlns="${NS}" font-family="system-ui,sans-serif">`;
+  s += `<defs><clipPath id="cl"><rect x="${PAD}" y="${PAD - 6}" width="${W - 2 * PAD}" height="${H - 2 * PAD + 12}"/></clipPath></defs>`;
+  for (let x = Math.ceil(XR[0]); x <= XR[1]; x++) s += `<line x1="${X(x)}" y1="${PAD}" x2="${X(x)}" y2="${H - PAD}" stroke="${gr}"/>`;
+  for (let y = Math.ceil(YR[0]); y <= YR[1]; y++) s += `<line x1="${PAD}" y1="${Y(y)}" x2="${W - PAD}" y2="${Y(y)}" stroke="${gr}"/>`;
+  s += `<line x1="${PAD}" y1="${Y(0)}" x2="${W - PAD}" y2="${Y(0)}" stroke="${mu}" stroke-width="1.4"/><line x1="${X(0)}" y1="${PAD}" x2="${X(0)}" y2="${H - PAD}" stroke="${mu}" stroke-width="1.4"/>`;
+  for (let x = Math.ceil(XR[0]); x <= XR[1]; x++) if (x && x % 2 === 0) s += `<text x="${X(x)}" y="${Y(0) + 15}" font-size="11" fill="${mu}" text-anchor="middle">${x}</text>`;
+  for (let y = Math.ceil(YR[0]); y <= YR[1]; y++) if (y && y % 2 === 0) s += `<text x="${X(0) - 6}" y="${Y(y) + 4}" font-size="11" fill="${mu}" text-anchor="end">${y}</text>`;
+  const lw = mode.lines ? 2.6 : 1.6, lc = mode.lines ? ac : mu;
+  s += `<line x1="${X(VA)}" y1="${PAD}" x2="${X(VA)}" y2="${H - PAD}" stroke="${lc}" stroke-width="${lw}" stroke-dasharray="6 5"/>`;
+  s += `<line x1="${PAD}" y1="${Y(HA)}" x2="${W - PAD}" y2="${Y(HA)}" stroke="${lc}" stroke-width="${lw}" stroke-dasharray="6 5"/>`;
+  if (mode.lines) s += `<text x="${X(VA) + 6}" y="${PAD + 14}" font-size="13" font-weight="700" fill="${ac}">x = 4</text><text x="${W - PAD - 4}" y="${Y(HA) - 6}" font-size="13" font-weight="700" fill="${ac}" text-anchor="end">y = 2</text>`;
+  // highlight bands
+  const hl = rowX !== undefined ? [rowX] : mode.hl;
+  hl.forEach(x => { s += `<rect x="${X(x) - 13}" y="${PAD}" width="26" height="${H - 2 * PAD}" fill="${css('--amber')}" opacity=".16" rx="6"/>`; });
+  // curve
+  let ends = '';
+  PIECES.forEach(p => {
+    const pts = [];
+    for (let i = 0; i <= 400; i++) { const x = p.a + (p.b - p.a) * i / 400, y = p.f(x); if (y > YR[0] - 3 && y < YR[1] + 3) pts.push([X(x), Y(y)]); }
+    s += `<path clip-path="url(#cl)" d="M${pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L')}" fill="none" stroke="${bl}" stroke-width="3" stroke-linejoin="round"/>`;
+    const inside = pts.filter(q => q[1] >= PAD && q[1] <= H - PAD);
+    if (p.arrowA && inside.length > 2) ends += arrow(inside[2][0], inside[2][1], inside[0][0], inside[0][1], bl);
+    if (p.arrowB && inside.length > 2) { const n = inside.length; ends += arrow(inside[n - 3][0], inside[n - 3][1], inside[n - 1][0], inside[n - 1][1], bl); }
+  });
+  s += ends;
+  if (mode.tangent) s += `<line x1="${X(-1.6)}" y1="${Y(4)}" x2="${X(1.6)}" y2="${Y(4)}" stroke="${gn}" stroke-width="3"/><text x="${X(0)}" y="${Y(4) - 10}" font-size="13" font-weight="700" fill="${gn}" text-anchor="middle">f′(0) = 0</text>`;
+  OPEN.forEach(([x, y]) => { s += `<circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="${cd}" stroke="${bl}" stroke-width="2.6"/>`; });
+  DOTS.forEach(([x, y]) => { s += `<circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="${bl}"/>`; });
+  // labels for highlighted points
+  hl.forEach(x => { s += `<text x="${X(x)}" y="${H - PAD + 16}" font-size="12" font-weight="800" fill="${css('--amber')}" text-anchor="middle">x = ${String(x).replace('-', '−')}</text>`; });
+  // number-line strip for domain / continuity / differentiability
+  if (hasStrip) {
+    const y0 = H + STRIP / 2 - 6, cut = mode.strip.cut, keep = mode.strip.keep || [];
+    s += `<text x="${PAD}" y="${H + 6}" font-size="11" fill="${mu}">${mode.t === 'Domain' ? 'domain' : mode.t.toLowerCase()} on the x-axis:</text>`;
+    const edges = [XR[0] + .2, ...cut, XR[1] - .2];
+    for (let i = 0; i < edges.length - 1; i++) s += `<line x1="${X(edges[i]) + (i ? 7 : 0)}" y1="${y0}" x2="${X(edges[i + 1]) - (i < edges.length - 2 ? 7 : 0)}" y2="${y0}" stroke="${gn}" stroke-width="6" stroke-linecap="round"/>`;
+    cut.forEach(x => { s += `<circle cx="${X(x)}" cy="${y0}" r="6" fill="${cd}" stroke="${ac}" stroke-width="2.6"/><text x="${X(x)}" y="${y0 + 20}" font-size="11" fill="${ac}" text-anchor="middle" font-weight="700">${String(x).replace('-', '−')}</text>`; });
+    keep.forEach(x => { s += `<circle cx="${X(x)}" cy="${y0}" r="6" fill="${gn}"/><text x="${X(x)}" y="${y0 + 20}" font-size="11" fill="${gn}" text-anchor="middle" font-weight="700">${String(x).replace('-', '−')} in</text>`; });
+  }
+  return s + '</svg>';
+}
+
+// ---------- UI ----------
+let cur = MODES[0], row;
+function render() {
+  document.getElementById('modes').innerHTML = MODES.map(m => `<button class="btn${m === cur ? ' on' : ''}" data-k="${m.k}">${m.t}</button>`).join('');
+  document.getElementById('plot').innerHTML = draw(cur, row);
+  document.getElementById('say').innerHTML = `<h3>${cur.h}</h3>${cur.p}${cur.a ? `<div class="ans"><b>✓ Answer:</b> ${cur.a}</div>` : ''}`;
+  document.querySelectorAll('#pts tbody tr').forEach(tr => tr.classList.toggle('hl', +tr.dataset.x === row));
+}
+document.getElementById('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = MODES.find(m => m.k === b.dataset.k); row = undefined; render(); });
+const yn = v => v ? '<span class="y">✓</span>' : '<span class="n">✗</span>';
+document.getElementById('pts').innerHTML = `<thead><tr><th>x</th><th>What you see</th><th>In domain?</th><th>lim f(x)</th><th>f(a)</th><th>Continuous?</th><th>Differentiable?</th></tr></thead><tbody>` +
+  PTS.map(p => `<tr data-x="${p.x}" title="${p.why}"><td><b>${String(p.x).replace('-', '−')}</b></td><td>${p.what}</td><td>${yn(p.dom)}</td><td>${p.lim}</td><td>${p.fa}</td><td>${yn(p.cont)}</td><td>${yn(p.diff)}<div class="small muted">${p.why}</div></td></tr>`).join('') + '</tbody>';
+document.getElementById('pts').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-x]'); if (!tr) return;
+  row = +tr.dataset.x; cur = MODES[0]; render();
+  document.getElementById('plot').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+render();
+new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+</body>
+</html>

@@ -106,6 +106,7 @@ const FORMULAS = [
       <li>\(\lim_{x\to a^-}\) and \(\lim_{x\to a^+}\): the height the curve approaches from each side. The dot doesn’t matter.</li>
       <li>\(f'(c)=0\): flat tangent, at the tops of hills and bottoms of valleys. \(f'>0\) where the curve rises.</li>
       <li>Filled dot means the point is included; open circle means it is not.</li>
+      <li><a href="graph_guide.html" target="_blank">📈 Illustrated: how to read a graph (every trap, step by step)</a></li>
     </ul>` },
 
   // ------------------------------------------------------------------ Tangent lines and motion

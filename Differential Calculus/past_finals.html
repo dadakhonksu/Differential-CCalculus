@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Past Finals Practice</title>
+  <title>KSU Math 101 Past Finals 1445–1447 with Solutions (Differential Calculus)</title>
+  <meta name="description" content="All 6 real KSU Math 101 finals (1445, 1446, 1447, terms 1 and 2) plus mock finals, out of 50 with a 3-hour timer and step-by-step solutions. ريض 101 جامعة الملك سعود: اختبارات نهائية سابقة مع الحلول.">
+  <link rel="canonical" href="https://dadakhonksu.github.io/Differential-CCalculus/Differential%20Calculus/past_finals.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="KSU Math 101 Past Finals 1445–1447 with Solutions (Differential Calculus)">
+  <meta property="og:description" content="All 6 real KSU Math 101 finals (1445, 1446, 1447, terms 1 and 2) plus mock finals, out of 50 with a 3-hour timer and step-by-step solutions. ريض 101 جامعة الملك سعود: اختبارات نهائية سابقة مع الحلول.">
+  <meta property="og:url" content="https://dadakhonksu.github.io/Differential-CCalculus/Differential%20Calculus/past_finals.html">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -820,9 +826,12 @@
   // Marked papers (review_presets.js) are added to My review automatically, once per part.
   // ST.pdone remembers what was already added, so a part you remove does not come back.
   // ?import=<id> forces that one paper in again.
+  // These are one student's own marked papers, so visitors never get them: a browser starts
+  // receiving them only after opening an ?import= link once (that creates ST.pdone).
   (function () {
     if (!window.REVIEW_PRESETS) return;
     const want = new URLSearchParams(location.search).get('import');
+    if (!want && !ST.pdone) return;
     ST.pdone = ST.pdone || {};
     const added = [];
     for (const [id, p] of Object.entries(REVIEW_PRESETS)) {

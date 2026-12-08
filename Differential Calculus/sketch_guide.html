@@ -101,6 +101,9 @@
     <h2>The 4 shapes (sign of f′ and f″ together)</h2>
     <p class="muted" style="margin:0">f′ says <b>up or down</b> (rising or falling). f″ says <b>which way it bends</b> (∪ holds water, ∩ spills it).</p>
     <div class="shapes" id="shapes"></div>
+    <h3 style="margin:18px 0 6px">The trick: every shape is half of ∪ or half of ∩</h3>
+    <p class="muted" style="margin:0 0 8px">Step 1: f″ picks the cup. <b>f″ + → ∪</b> (smile, holds water). <b>f″ − → ∩</b> (frown, spills). Step 2: f′ picks the half. Read left to right: <b>f′ + → the half going UP</b>, <b>f′ − → the half going DOWN</b>.</p>
+    <div id="halves"></div>
   </div>
 
   <div class="card" id="ex1"></div>
@@ -150,8 +153,29 @@ function arrowHead(x1, y1, x2, y2, color, s = 10) {
   return `<polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${p(0.45)} ${p(-0.45)}" fill="${color}"/>`;
 }
 function renderShapes() {
+  halves();
   document.getElementById('shapes').innerHTML = SHAPES.map(s =>
     `<div class="shape">${glyph(s.fn, s.x0, s.x1, 140, 90, css('--blue'))}<b>${s.name}</b><span class="sg">f′ <span class="${s.f1 === '+' ? 'plus' : 'minus'}">${s.f1}</span> &nbsp; f″ <span class="${s.f2 === '+' ? 'plus' : 'minus'}">${s.f2}</span></span></div>`).join('');
+}
+
+function halves() {
+  const bl = css('--blue'), gn = css('--green'), ac = css('--accent'), mu = css('--muted'), tx = css('--text') || mu;
+  // one cup: centre cx, bottom/top at y0, width 2r; up = ∪ (true) or ∩ (false)
+  const cup = (cx, up) => {
+    const pts = k => { const a = []; for (let i = 0; i <= 20; i++) { const t = (k ? i : i - 20) / 20; a.push([cx + t * 70, (up ? 150 : 50) + (up ? -1 : 1) * t * t * 95]); } return a; };
+    const path = p => 'M' + p.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L');
+    const L = pts(false), R = pts(true);
+    const lUp = !up, rUp = up; // ∪: left half falls, right half rises. ∩: left rises, right falls
+    const col = u => u ? gn : ac;
+    const lab = (x, u, f2) => `<text x="${x}" y="${up ? 178 : 30}" text-anchor="middle" font-size="12" fill="${col(u)}" font-weight="700">${u ? 'f′ +  up' : 'f′ −  down'}</text>`;
+    return `<path d="${path(L)}" fill="none" stroke="${col(lUp)}" stroke-width="4" stroke-linecap="round"/>
+      <path d="${path(R)}" fill="none" stroke="${col(rUp)}" stroke-width="4" stroke-linecap="round"/>
+      <line x1="${cx}" y1="${up ? 40 : 60}" x2="${cx}" y2="${up ? 160 : 160}" stroke="${mu}" stroke-dasharray="4 4"/>
+      ${lab(cx - 38, lUp)}${lab(cx + 38, rUp)}
+      <text x="${cx}" y="${up ? 26 : 186}" text-anchor="middle" font-size="14" font-weight="700" fill="${bl}">${up ? 'f″ +  →  ∪' : 'f″ −  →  ∩'}</text>`;
+  };
+  document.getElementById('halves').innerHTML = `<svg viewBox="0 0 400 195" style="width:100%;max-width:520px;display:block;margin:auto">${cup(100, true)}${cup(300, false)}</svg>
+    <p class="muted small" style="text-align:center;margin:4px 0 0">Green = rising (f′ +), red = falling (f′ −). Example: f′ − and f″ + → ∪ cup, falling half → the left half of ∪.</p>`;
 }
 
 /* ---------- worked examples ---------- */

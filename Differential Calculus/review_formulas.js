@@ -211,6 +211,7 @@ const FORMULAS = [
       <li>A critical number is <b>not</b> automatically a max or min: \(f'\) must change sign.</li>
       <li><b>The sketch:</b> plot the intercepts, extrema and inflection points, draw the asymptotes, then join them following the inc/dec and concavity charts. Even a rough correct shape earns marks; a blank axis earns none.</li>
       <li><a href="sketch_guide.html" target="_blank">✎ Illustrated step-by-step: how to sketch the curve</a></li>
+      <li><a href="sketch_guide.html#shapes" target="_blank">◡ The 4 shapes picture (f′ and f″ signs → which shape)</a></li>
     </ul>` },
   { id: 'asym', tags: ['sketch', 'lim', 'graph'], re: /asymptot/i, title: 'Asymptotes', body: FR`
     <ul>

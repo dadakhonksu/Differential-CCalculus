@@ -30,5 +30,15 @@ window.REVIEW_PRESETS = {
       ['p1445-2:5:A', 0.5, 'Looked it up. |x − 7|: split where the INSIDE is 0 (x ≥ 7 / x < 7), not x > 0 / x < 0. Left piece 7 − x has slope −1, right piece x − 7 has slope +1. −1 ≠ 1, so NOT differentiable at 7 (a corner).', 'looked'],
       ['p1445-2:5:B', 0.5, 'Looked it up. “f(1) = 3 is an extreme value on [0, 2]” = two equations: f(1) = 3, and f′(1) = 0 because 1 is inside (0, 2). f′(1) = 2 − a = 0 gives a = 2; 1 − 2 + b = 3 gives b = 4.', 'looked']
     ]
+  },
+  '1446t2': {
+    title: '1446 T2 (8 Dec, the parts I could not do)',
+    items: [
+      ['p1446-2:2:B', 0, 'x → ∞ with cos x: split the fraction into 1 + 1/x − (cos x)/x. cos x has no limit, but it stays between −1 and 1, so −1/x ≤ (cos x)/x ≤ 1/x and both sides → 0 (Squeeze). Answer: 1 + 0 − 0 = 1.'],
+      ['p1446-2:3:C', 0, 'Two unknowns need two equations. The point is ON the curve: y(1) = 5 gives a + b = 5. The slope there is 8: y′ = 2ax + b, so y′(1) = 2a + b = 8. Subtract: a = 3, b = 2.'],
+      ['p1446-2:4:iii', 0, 'sin x · sin⁻¹x is a PRODUCT (two things multiplied), not sin(sin⁻¹x). Only sin(sin⁻¹x) = x. Product rule: cos x · sin⁻¹x + sin x · 1/√(1 − x²).'],
+      ['p1446-2:5:B', 0.5, 'Looked it up. MVT: (1) continuous on [a, b] and (2) differentiable on (a, b): a polynomial is both. Then f′(c) = (f(b) − f(a)) / (b − a). Here (24 − 8)/8 = 2, and 2c + 2 = 2 gives c = 0, which is inside (−4, 4).', 'looked'],
+      ['p1446-2:6:f', 0.5, 'Looked up the 4 shapes. Each shape is HALF of ∪ or HALF of ∩: f″ + means ∪ (holds water), f″ − means ∩. f′ + means take the half that goes UP from left to right, f′ − the half that goes DOWN. Picture: sketch_guide.html#shapes', 'looked']
+    ]
   }
 };

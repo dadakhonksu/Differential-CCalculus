@@ -328,6 +328,7 @@
         <p class="muted small" style="margin:6px 0 0">Each part shows the <b>formulas &amp; theorems</b> it needs: read them <i>before</i> you redo it if you were stuck, and <i>after</i> if you weren’t. The <b>formula sheet</b> below collects all of them for your list. Write the trick in the note box in your own words (e.g. “√ → check +∞ and −∞ separately”). Read your notes and the sheet again on 15 December. Everything is saved in this browser.</p>
       </div>
       <details class="fbox" id="rvSheet" style="display:none"><summary>📘 Formula sheet for everything on your list</summary><div></div></details>
+      <p class="muted small" style="margin:6px 0 0">All formulas and theorems in one place: <a href="formulas.html" target="_blank">📘 Formulas &amp; theorems</a></p>
       <div class="filters" id="rvFilter"></div>
       <div class="filters" id="rvTopic"></div>
       <div id="rvList"></div>
@@ -455,7 +456,7 @@
 </script>
 <script src="final_plan.js"></script>
 <script src="review_formulas.js"></script>
-<script src="review_presets.js"></script>
+<script>document.write('<script src="review_presets.js?t=' + Date.now() + '"><\/script>');</script>
 <script src="past_finals_data.js"></script>
 <script src="past_finals_data2.js"></script>
 <script src="past_finals_data3.js"></script>
@@ -816,19 +817,31 @@
   window.addEventListener('resize', () => { if (rq) return; rq = true; requestAnimationFrame(() => { rq = false; document.querySelectorAll('.sol:not([hidden]) canvas.plot').forEach(drawPlot); }); });
 
   rvCaptureAll();
+  // Marked papers (review_presets.js) are added to My review automatically, once per part.
+  // ST.pdone remembers what was already added, so a part you remove does not come back.
+  // ?import=<id> forces that one paper in again.
   (function () {
-    const id = new URLSearchParams(location.search).get('import');
-    if (!id || !window.REVIEW_PRESETS || !REVIEW_PRESETS[id]) return;
-    let n = 0;
-    for (const [key, v, note, why] of REVIEW_PRESETS[id].items) {
-      if (!BY_KEY[key]) continue;
-      const it = ST.review[key];
-      if (!it) { ST.review[key] = { v, added: today(), note, tries: [], why: why || 'marked' }; n++; }
-      else { it.v = Math.min(it.v, v); if (!it.note) it.note = note; else if (!it.note.includes(note)) it.note += '\n' + note; if (why && !it.why) it.why = why; }
+    if (!window.REVIEW_PRESETS) return;
+    const want = new URLSearchParams(location.search).get('import');
+    ST.pdone = ST.pdone || {};
+    const added = [];
+    for (const [id, p] of Object.entries(REVIEW_PRESETS)) {
+      let n = 0;
+      for (const [key, v, note, why] of p.items) {
+        if (!BY_KEY[key]) continue;
+        const tag = id + '|' + key;
+        if (ST.pdone[tag] && id !== want) continue;
+        ST.pdone[tag] = 1;
+        const it = ST.review[key];
+        if (!it) { ST.review[key] = { v, added: today(), note, tries: [], why: why || 'marked' }; n++; }
+        else { it.v = Math.min(it.v, v); if (!it.note) it.note = note; else if (!it.note.includes(note)) it.note += '\n' + note; if (why && !it.why) it.why = why; }
+      }
+      if (n || id === want) added.push([p.title, n]);
     }
     save();
-    history.replaceState(null, '', location.pathname + '#review');
-    window.RV_IMPORTED = { title: REVIEW_PRESETS[id].title, n };
+    if (want) history.replaceState(null, '', location.pathname + '#review');
+    const n = added.reduce((a, x) => a + x[1], 0);
+    if (n || want) window.RV_IMPORTED = { n, title: added.filter(x => x[1] || added.length === 1).map(x => x[0]).join(' and ') };
   })();
   document.querySelectorAll('.part').forEach(syncPart);
   updateScores(); tick(); rvRefresh();

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulas & theorems · Math 101</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script>
+    (function () {
+      let t = null;
+      try { t = localStorage.getItem('math101-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+    function toggleTheme() {
+      const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+      try { localStorage.setItem('math101-theme', t); } catch (e) {}
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f5f5f6; --fg: #18181b; --card: #ffffff; --border: #e2e2e6; --muted: #6b6b75;
+      --accent: #dc2626; --accent-soft: #fef2f2; --blue: #2563eb; --blue-soft: rgba(37, 99, 235, .1);
+      --green: #16a34a; --c-f: #2563eb;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0c0c0e; --fg: #f4f4f5; --card: #17171a; --border: #2c2c31; --muted: #a1a1aa;
+      --accent: #f87171; --accent-soft: rgba(248, 113, 113, .1); --blue: #60a5fa; --blue-soft: rgba(96, 165, 250, .12);
+      --green: #4ade80; --c-f: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 16px; }
+    a { color: var(--accent); }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0 14px; }
+    .btn { font: inherit; font-size: .85rem; font-weight: 600; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin: 14px 0; }
+    h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 900; letter-spacing: -.02em; margin: 0 0 .2em; line-height: 1.15; }
+    h2 { font-size: 1.2rem; margin: 0 0 4px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .85rem; }
+    .kicker { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 0; }
+    .chip { font-size: .82rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); text-decoration: none; }
+    .chip:hover { border-color: var(--accent); }
+    .search { width: 100%; font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--fg); margin-top: 10px; }
+    .grp { scroll-margin-top: 56px; }
+    .fcard { padding: 12px 0 8px; overflow-x: auto; }
+    .fcard + .fcard { border-top: 1px dashed color-mix(in srgb, var(--c-f) 30%, transparent); }
+    .fcard h4 { margin: 2px 0 4px; font-size: 1rem; color: var(--c-f); }
+    .fcard ul, .fcard ol { margin: 0; padding-left: 1.3em; }
+    .fcard li { margin: 4px 0; }
+    .fcard p { margin: .3em 0; }
+    .fcard table { border-collapse: collapse; margin: 6px 0; }
+    .fcard th, .fcard td { border: 1px solid var(--border); padding: 4px 8px; }
+    .empty { text-align: center; color: var(--muted); padding: 20px; }
+    @media print { .bar, .chips, .search { display: none; } .card { break-inside: avoid-page; border: 0; padding: 0; } .fcard { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <a class="btn" href="index.html">&larr; Hub</a>
+    <div style="display:flex;gap:8px">
+      <a class="btn" href="past_finals.html#review">↻ My review</a>
+      <button class="btn" onclick="print()">⎙ Print</button>
+      <button class="btn" onclick="toggleTheme()">◐</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Final exam · 16 Dec</div>
+    <h1>Formulas &amp; theorems</h1>
+    <p class="muted" style="margin:0">Everything the final asks you to know by heart, grouped in the order of the paper. These are the same cards that open under each question in My review. Read the group before you do that question.</p>
+    <input class="search" id="q" type="search" placeholder="Search, e.g. MVT, sec, squeeze, asymptote…" aria-label="Search formulas">
+  </div>
+
+  <nav class="chips" id="chips" aria-label="Jump to a group"></nav>
+  <div id="groups"></div>
+</div>
+
+<script src="review_formulas.js"></script>
+<script>
+const GROUPS = [
+  ['ch1', 'Chapter 1: inequalities, inverses, trig', 'Q1–Q2'],
+  ['lim', 'Limits', 'Q3'],
+  ['cont', 'Continuity and IVT', 'Q3–Q4'],
+  ['graph', 'Reading a graph', 'Q1'],
+  ['tan', 'Tangent lines and particle motion', 'Q4'],
+  ['deriv', 'Derivatives', 'Q5'],
+  ['mvt', 'Rolle and the Mean Value Theorem', 'Q5'],
+  ['ext', 'Critical numbers and extrema', 'Q5–Q6'],
+  ['sketch', 'Curve sketching', 'Q6']
+];
+// each card goes in the group of its first tag
+const byGroup = Object.fromEntries(GROUPS.map(([k]) => [k, []]));
+FORMULAS.forEach(c => { const k = c.tags.find(t => byGroup[t]); if (k) byGroup[k].push(c); });
+const used = GROUPS.filter(([k]) => byGroup[k].length);
+document.getElementById('chips').innerHTML = used.map(([k, name]) => `<a class="chip" href="#g-${k}">${name.split(':')[0]}</a>`).join('');
+document.getElementById('groups').innerHTML = used.map(([k, name, q]) =>
+  `<section class="card grp" id="g-${k}"><div class="kicker">${q}</div><h2>${name}</h2>` +
+  byGroup[k].map(c => `<div class="fcard" data-s="${(c.title + ' ' + c.body).toLowerCase().replace(/"/g, '')}"><h4>${c.title}</h4>${c.body}</div>`).join('') +
+  `</section>`).join('') + '<p class="empty" id="none" hidden>Nothing matches. Try another word.</p>';
+
+document.getElementById('q').addEventListener('input', e => {
+  const s = e.target.value.trim().toLowerCase();
+  let any = false;
+  document.querySelectorAll('.grp').forEach(g => {
+    let n = 0;
+    g.querySelectorAll('.fcard').forEach(c => { const ok = !s || c.dataset.s.includes(s); c.hidden = !ok; if (ok) n++; });
+    g.hidden = !n; if (n) any = true;
+  });
+  document.getElementById('none').hidden = any;
+});
+
+addEventListener('load', () => {
+  if (window.renderMathInElement) renderMathInElement(document.getElementById('groups'), {
+    delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false
+  });
+});
+</script>
+</body>
+</html>

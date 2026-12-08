@@ -45,5 +45,21 @@ window.REVIEW_PRESETS = {
       ['p1446-2:5:B', 0.5, 'Looked it up. MVT: (1) continuous on [a, b] and (2) differentiable on (a, b): a polynomial is both. Then f′(c) = (f(b) − f(a)) / (b − a). Here (24 − 8)/8 = 2, and 2c + 2 = 2 gives c = 0, which is inside (−4, 4).', 'looked'],
       ['p1446-2:6:f', 0.5, 'Looked up the 4 shapes. Each shape is HALF of ∪ or HALF of ∩: f″ + means ∪ (holds water), f″ − means ∩. f′ + means take the half that goes UP from left to right, f′ − the half that goes DOWN. Picture: sketch_guide.html#shapes', 'looked']
     ]
+  },
+  '1447t2': {
+    title: '1447 T2 (marked 8 Dec)',
+    items: [
+      ['p1447-2:1:4', 0, 'Slip: (sin²x)′ = 2 sin x cos x = sin 2x, NOT cos 2x. sin 2x = 2 sin x cos x; cos 2x = cos²x − sin²x. Answer (b).'],
+      ['p1447-2:1:7', 0, 'Write f(x) = [x·f(x)] · (1/x) → 8 · 0 = 0. MCQ weapon: invent a function that fits: f(x) = 8/x gives x·f(x) = 8 and f(x) → 0. Answer (c) 0.'],
+      ['p1447-2:2:C', 0.5, 'MVT has 4 lines: conditions, slope = (f(b) − f(a))/(b − a) = 8/3, then SOLVE f′(c) = 8/3: c² + ⅓ = 8/3, c = ±√(7/3); keep the one inside (−1, 3): c = √(7/3). I wrote c = 8/3 (that is the slope, not c).'],
+      ['p1447-2:3:6', 0, 'Derivative-definition trick: tan(π/4) = 1, so this is (x − π/4)/(tan x − tan(π/4)) = 1 / [(tan)′(π/4)] = 1/sec²(π/4) = 1/2. Also: cos(π/4) = √2/2, not √3/2. Getting 0/0 means NOT done.'],
+      ['p1447-2:4:A1', 0.5, 'Domain = does f(a) have a value? A filled dot counts even if there is a jump. Only the VA x = 6 is out: (−∞, 6) ∪ (6, ∞). See graph_guide.html.'],
+      ['p1447-2:4:A2', 0.5, 'Continuity was right. Differentiable = continuity list MINUS corners: (−∞, −2) ∪ (−2, 1) ∪ (1, 4) ∪ (4, 6) ∪ (6, ∞). Only the corner at x = 4 is added.'],
+      ['p1447-2:4:A3', 0, 'They ask for x-VALUES, not an interval. Continuous but not differentiable = a corner: x = 4.'],
+      ['p1447-2:5:5', 0.5, 'Never leave two answers. My first method was right (4 sin x / cos³x = 4 sec²x tan x). The second forgot the power-rule 2: (sec²x)′ = 2 sec x · sec x tan x.'],
+      ['p1447-2:5:6', 0.5, 'Copy slip: the question is y⁵ + x²y³ = 2 + x²y (I wrote 2x²y). Re-read after copying. Answer: (2xy − 2xy³)/(5y⁴ + 3x²y² − x²).'],
+      ['p1447-2:6:2', 0.5, 'VA comes from the BOTTOM: x − 3 = 0, so x = 3 (x = 2 is the x-intercept, from the top). HA y = 1 was right.'],
+      ['p1447-2:6:7', 0, 'f = 1 + 1/(x − 3): the 1/x graph moved 3 right, 1 up. Two branches, never crossing x = 3. Left: falling, ∩, through (0, ⅔) and (2, 0), to −∞. Right: from +∞, falling, ∪, onto y = 1.']
+    ]
   }
 };

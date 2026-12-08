@@ -32,8 +32,13 @@ window.REVIEW_PRESETS = {
     ]
   },
   '1446t2': {
-    title: '1446 T2 (8 Dec, the parts I could not do)',
+    title: '1446 T2 (marked 8 Dec)',
     items: [
+      ['p1446-2:1:A', 0.5, 'Square-root inequality: FIRST write the domain 6x − 5 ≥ 0, so x ≥ 5/6. Squaring and the sign chart were right, but the answer must be intersected with the domain: [5/6, 1] ∪ [5, ∞), not (−∞, 1] ∪ [5, ∞). Check: x = −1 is not allowed because √(−11) does not exist.'],
+      ['p1446-2:1:B', 0.5, 'Say the verdict first, then ONE counterexample: “Not one-to-one, because cos 0 = cos 2π = 1 but 0 ≠ 2π.” (cos x is only one-to-one on the restricted interval [0, π].)'],
+      ['p1446-2:4:ii', 0.5, 'Sum of cubes: x³ + 1 = (x + 1)(x² − x + 1), with a MINUS in the middle (I wrote x² + x + 1). a³ + b³ = (a + b)(a² − ab + b²), a³ − b³ = (a − b)(a² + ab + b²). Safer: skip simplifying and use the quotient rule straight away: (−x⁴ + 3x² + 2x)/(x³ + 1)².'],
+      ['p1446-2:5:C', 0.5, 'Quotient-rule slip: the top is (x + 1)′·(1 − x) − (x + 1)·(1 − x)′ = (1 − x) + (x + 1) = 2. I wrote 1 instead of 1·(1 − x). f′ = 2/(1 − x)² is never 0, and x = 1 is not in the domain, so: NO critical numbers.'],
+      ['p1446-2:6:b', 0.5, 'Factoring slip that cost 4 parts: 3x² − 6x = 3x(x − 2), not 3x(x − 6). Multiply back to check every factorisation (5 seconds). Critical numbers 0 and 2; max (0, 0), min (2, −4). Red flag I missed: f “decreasing” from f(0) = 0 to f(6) = 108 is impossible.'],
       ['p1446-2:2:B', 0, 'x → ∞ with cos x: split the fraction into 1 + 1/x − (cos x)/x. cos x has no limit, but it stays between −1 and 1, so −1/x ≤ (cos x)/x ≤ 1/x and both sides → 0 (Squeeze). Answer: 1 + 0 − 0 = 1.'],
       ['p1446-2:3:C', 0, 'Two unknowns need two equations. The point is ON the curve: y(1) = 5 gives a + b = 5. The slope there is 8: y′ = 2ax + b, so y′(1) = 2a + b = 8. Subtract: a = 3, b = 2.'],
       ['p1446-2:4:iii', 0, 'sin x · sin⁻¹x is a PRODUCT (two things multiplied), not sin(sin⁻¹x). Only sin(sin⁻¹x) = x. Product rule: cos x · sin⁻¹x + sin x · 1/√(1 − x²).'],

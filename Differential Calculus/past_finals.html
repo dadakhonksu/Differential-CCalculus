@@ -53,7 +53,32 @@
     header.top .links a { text-decoration: none; }
 
     nav.toc { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
-    nav.toc .inner { display: flex; gap: 6px; align-items: center; overflow-x: auto; max-width: 980px; margin: 0 auto; padding: 8px 16px; }
+    nav.toc .inner { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 1080px; margin: 0 auto; padding: 8px 16px; }
+    nav.toc .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    nav.toc details.dd { position: relative; }
+    nav.toc details.dd > summary { list-style: none; cursor: pointer; white-space: nowrap; font-size: .85rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg); user-select: none; }
+    nav.toc details.dd > summary::-webkit-details-marker { display: none; }
+    nav.toc details.dd > summary::after { content: " ▾"; font-size: .75em; opacity: .7; }
+    nav.toc details.dd[open] > summary, nav.toc details.dd > summary:hover { border-color: var(--accent); color: var(--accent); }
+    nav.toc details.dd.cur > summary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    :root[data-theme="dark"] nav.toc details.dd.cur > summary { color: #18181b; }
+    nav.toc .menu { position: absolute; top: calc(100% + 6px); left: 0; width: max-content; min-width: 240px; max-width: calc(100vw - 32px); background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 30px -14px rgba(0,0,0,.4); padding: 6px; z-index: 30; display: grid; gap: 2px; }
+    nav.toc .menu.right { left: auto; right: 0; }
+    nav.toc .menu a { display: grid; grid-template-columns: 1fr auto; gap: 0 14px; border: 0; border-radius: 8px; padding: 7px 10px; background: transparent; white-space: normal; }
+    nav.toc .menu a:hover { background: var(--accent-soft); color: var(--fg); }
+    nav.toc .menu a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+    :root[data-theme="dark"] nav.toc .menu a[aria-current="page"] { color: var(--accent); }
+    nav.toc .menu a b { grid-column: 1; }
+    nav.toc .menu .ms { grid-column: 1; font-size: .76rem; color: var(--muted); font-weight: 500; }
+    nav.toc .menu .sc { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: .76rem; color: var(--good); font-weight: 700; }
+    nav.toc .menu .mh { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 800; padding: 6px 10px 2px; }
+    nav.toc .cnt { display: inline-block; min-width: 1.5em; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .72rem; line-height: 1.6; text-align: center; }
+    nav.toc a[aria-current="page"] .cnt { background: #fff; color: var(--accent); }
+    @media (max-width: 720px) {
+      nav.toc .vsep, nav.toc .spacer, nav.toc a.home, nav.toc .chap { display: none !important; } nav.toc .inner { padding: 6px 8px; gap: 5px; }
+      nav.toc .grp > a, nav.toc details.dd > summary, nav.toc .inner > .btn { padding: 4px 9px !important; font-size: .78rem !important; }
+      nav.toc .menu, nav.toc .menu.right { position: fixed; top: calc(var(--navh, 90px) + 4px); left: 10px; right: 10px; width: auto; max-width: none; max-height: 70vh; overflow-y: auto; }
+    }
     nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); font-size: .85rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); }
     nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
     nav.toc a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -105,7 +130,7 @@
     table.signchart td.neg { color: var(--bad); font-weight: 700; }
 
     /* exam bar */
-    .exambar { position: sticky; top: 49px; z-index: 15; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; margin: 12px 0; box-shadow: 0 6px 18px -14px rgba(0,0,0,.5); }
+    .exambar { position: sticky; top: var(--navh, 49px); z-index: 15; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; margin: 12px 0; box-shadow: 0 6px 18px -14px rgba(0,0,0,.5); }
     .exambar .clock { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.05rem; min-width: 6.5em; }
     .exambar .clock.run { color: var(--accent); }
     .exambar .score { margin-left: auto; font-weight: 700; font-size: .9rem; }
@@ -235,9 +260,14 @@
       <a class="home" href="index.html" title="All study pages">⌂ Home</a>
       <span class="chap" aria-label="Chapter"><a href="chapter3_derivatives.html">Ch 3</a><a href="chapter4.html">Ch 4</a><a href="past_finals.html" class="on" aria-current="true">Finals</a></span>
       <span class="vsep"></span>
-      <span id="navTabs" style="display:contents"></span>
+      <span id="navTabs" class="grp"></span>
       <span class="spacer"></span>
-      <button class="btn" onclick="toggleTheme()" aria-label="Switch between light and dark mode">◐ Theme</button>
+      <details class="dd" data-label="Guides"><summary>Guides</summary><div class="menu right">
+        <a href="formulas.html"><b>📘 Formulas &amp; theorems</b><span class="ms">Every formula for the final, by question</span></a>
+        <a href="graph_guide.html"><b>📈 How to read a graph</b><span class="ms">Domain, limits, continuity, corners</span></a>
+        <a href="sketch_guide.html"><b>✎ How to sketch the curve</b><span class="ms">The 5 basics for Q6</span></a>
+      </div></details>
+      <button class="btn" onclick="toggleTheme()" aria-label="Switch between light and dark mode" title="Light / dark">◐</button>
     </div>
   </nav>
 
@@ -539,8 +569,33 @@
 
   // nav + picker
   const TABS = [['map', 'Exam map', 'What comes + your plan'], ['review', '↻ My review', 'Every part you lost, until you can do it alone']].concat(PAPERS.map(p => [p.id, p.short, p.pick])).concat([['topics', 'By topic', 'Drill one topic, or your misses']]);
-  document.getElementById('navTabs').innerHTML = TABS.map(([id, t]) => `<a href="#${id}" data-tab="${id}">${t}</a>`).join('');
+  (function () {
+    const item = p => `<a href="#${p.id}" data-tab="${p.id}"><b>${p.short}</b><span class="ms">${p.pick}</span><span class="sc" data-mscore="${p.id}"></span></a>`;
+    const real = PAPERS.filter(p => !p.predicted), mocks = PAPERS.filter(p => p.predicted);
+    document.getElementById('navTabs').innerHTML =
+      `<a href="#map" data-tab="map">Exam map</a>` +
+      `<a href="#review" data-tab="review">↻ My review<span class="cnt" data-mscore="review" hidden></span></a>` +
+      `<details class="dd" data-label="Real papers"><summary>Real papers</summary><div class="menu"><div class="mh">Official KSU finals</div>${real.map(item).join('')}</div></details>` +
+      `<details class="dd" data-label="Mock finals"><summary>Mock finals</summary><div class="menu"><div class="mh">Same template, new numbers</div>${mocks.map(item).join('')}</div></details>` +
+      `<a href="#topics" data-tab="topics">By topic</a>`;
+    const nav = document.querySelector('nav.toc');
+    // one menu open at a time; close on outside click
+    nav.querySelectorAll('details.dd').forEach(d => d.addEventListener('toggle', () => { if (d.open) nav.querySelectorAll('details.dd[open]').forEach(o => { if (o !== d) o.open = false; }); }));
+    document.addEventListener('click', e => nav.querySelectorAll('details.dd[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.menu a')) d.open = false; }));
+    // keep the sticky exam bar right under the nav, whatever its height
+    new ResizeObserver(() => document.documentElement.style.setProperty('--navh', nav.offsetHeight + 'px')).observe(nav);
+  })();
+  // mirror the scores shown in the paper picker into the nav menus
+  function syncNav() {
+    document.querySelectorAll('nav.toc [data-mscore]').forEach(el => {
+      const src = document.querySelector(`#picker [data-score="${el.dataset.mscore}"]`);
+      let t = src ? src.textContent : '';
+      if (el.dataset.mscore === 'review') { const n = parseInt(t, 10); t = n ? String(n) : ''; }
+      el.textContent = t; el.hidden = !t;
+    });
+  }
   document.getElementById('picker').innerHTML = TABS.map(([id, t, sub]) => `<a href="#${id}" data-tab="${id}"><span class="pnum">${t}</span><span class="psub">${sub}</span><span class="pscore" data-score="${id}"></span></a>`).join('');
+  new MutationObserver(syncNav).observe(document.getElementById('picker'), { subtree: true, childList: true, characterData: true });
 
   // topic bars
   (function () {
@@ -803,7 +858,12 @@
     else if (id === 'review') renderReview();
     else if (!rendered.has(id)) { renderMath(page, true); rendered.add(id); }
     page.querySelectorAll('.sol:not([hidden]) canvas.plot').forEach(drawPlot);
-    const nav = document.querySelector(`nav.toc [data-tab="${id}"]`); if (nav) nav.scrollIntoView({ block: 'nearest', inline: 'center' });
+    document.querySelectorAll('nav.toc details.dd').forEach(d => {
+      const a = d.querySelector('[aria-current="page"]');
+      d.classList.toggle('cur', !!a);
+      d.querySelector('summary').textContent = a ? a.querySelector('b').textContent : d.dataset.label;
+      d.open = false;
+    });
     try { localStorage.setItem('math101-last', JSON.stringify({ href: 'past_finals.html#' + id, title: page.dataset.title })); } catch (e) {}
   }
   function route() {

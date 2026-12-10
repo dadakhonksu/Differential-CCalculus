@@ -61,5 +61,12 @@ window.REVIEW_PRESETS = {
       ['p1447-2:6:2', 0.5, 'VA comes from the BOTTOM: x − 3 = 0, so x = 3 (x = 2 is the x-intercept, from the top). HA y = 1 was right.'],
       ['p1447-2:6:7', 0, 'f = 1 + 1/(x − 3): the 1/x graph moved 3 right, 1 up. Two branches, never crossing x = 3. Left: falling, ∩, through (0, ⅔) and (2, 0), to −∞. Right: from +∞, falling, ∪, onto y = 1.']
     ]
+  },
+  'mockA': {
+    title: 'Mock A (marked 10 Dec)',
+    items: [
+      ['mockA:5:B4', 0.5, 'Copy slip in the final line: the working had y² − 2x on the bottom, the boxed answer lost the square. Answer: (2y − x²)/(y² − 2x). Check the final line against the line above it.'],
+      ['mockA:6:8', 0.5, 'The shape table and the blue curve were right. But leave ONE clean curve: erase or cross out every test line. Middle branch: ∪ with min (0, 4), up to +∞ at both VAs. Outer branches: from −∞ at the VA, through (±2, 0), flattening under y = 1.']
+    ]
   }
 };

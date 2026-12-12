@@ -68,5 +68,16 @@ window.REVIEW_PRESETS = {
       ['mockA:5:B4', 0.5, 'Copy slip in the final line: the working had y² − 2x on the bottom, the boxed answer lost the square. Answer: (2y − x²)/(y² − 2x). Check the final line against the line above it.'],
       ['mockA:6:8', 0.5, 'The shape table and the blue curve were right. But leave ONE clean curve: erase or cross out every test line. Middle branch: ∪ with min (0, 4), up to +∞ at both VAs. Outer branches: from −∞ at the VA, through (±2, 0), flattening under y = 1.']
     ]
+  },
+  '1447t1': {
+    title: '1447 T1 (marked 12 Dec)',
+    items: [
+      ['p1447-1:3:1', 0, 'Trap: no x in it, so it is just a number. cos π = −1, so (1 − cos π)/π = (1 + 1)/π = 2/π. (I wrote π.) Always write the trig value on its own line: cos π = −1.'],
+      ['p1447-1:3:4', 0.5, 'Method perfect (divide top and bottom by x), arithmetic slip: 2x/x = 2, not 1. So (0 + 1)/(2 + 1) = 1/3.'],
+      ['p1447-1:5:B2', 0.5, '(1/x)′ = −1/x², not −x/x². With that: −y′/y² − 1/x² = 0, so y′ = −y²/x².'],
+      ['p1447-1:5:C', 0.5, 'Right answer 2y/x², but I also boxed 2π/(4x³). Never two answers. Implicit y″: leave it in x and y unless they give a point.'],
+      ['p1447-1:1:4', 0.5, 'dx/dy is NOT y′: dx/dy = 1/(dy/dx). Here dy/dx = −y/x, so dx/dy = −x/y (c).', 'looked'],
+      ['p1447-1:2:C', 0.5, 'IVT uses the endpoints of the GIVEN interval: f(0) = 2 and f(1) = −2, not f(−1). Then: so there is c in (0, 1) with f(c) = 0.', 'looked']
+    ]
   }
 };

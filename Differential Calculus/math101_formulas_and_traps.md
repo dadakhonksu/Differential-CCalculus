@@ -239,7 +239,25 @@ Count $0, 1, 2, 3, 4$ inside $\frac{\sqrt{\;\;}}{2}$ for $\sin$, and reverse it 
 
 ---
 
-## 11. High-Yield Extras & Exam-Day Checklist
+## 11. The Big 4 Theorems (IVT, Bolzano's, Rolle's, MVT)
+
+| Theorem | Required Hypotheses | Conclusion ($\exists c \in (a, b)$) | Geometric Meaning |
+| :--- | :--- | :--- | :--- |
+| **Intermediate Value Theorem (IVT)** | $f$ continuous on $[a, b]$, and $N$ is between $f(a)$ and $f(b)$ | $f(c) = N$ | Graph crosses every horizontal line $y = N$ between $f(a)$ and $f(b)$ |
+| **Bolzano's Theorem** *(root case of IVT)* | $f$ continuous on $[a, b]$, and $f(a) \cdot f(b) < 0$ (opposite signs) | $f(c) = 0$ | Graph crosses the $x$-axis at least once in $(a, b)$ |
+| **Rolle's Theorem** *(horizontal case of MVT)* | 1. $f$ continuous on $[a, b]$<br>2. $f$ differentiable on $(a, b)$<br>3. $f(a) = f(b)$ | $f'(c) = 0$ | At least one horizontal tangent line in $(a, b)$ |
+| **Mean Value Theorem (MVT)** | 1. $f$ continuous on $[a, b]$<br>2. $f$ differentiable on $(a, b)$ | $f'(c) = \dfrac{f(b) - f(a)}{b - a}$ | At least one tangent line parallel to the secant line through $(a, f(a))$ and $(b, f(b))$ |
+
+> [!WARNING]
+> **Theorem Traps:**
+> - **Bracket Trap:** Continuity is on the **closed** interval $[a, b]$; differentiability is only needed on the **open** interval $(a, b)$!
+> - **IVT / Bolzano's Trap:** $f$ MUST be continuous on all of $[a, b]$! Example: $f(x) = \frac{1}{x}$ on $[-1, 1]$ has $f(-1) = -1 < 0$ and $f(1) = 1 > 0$, yet there is **NO root** because $f$ is discontinuous at $0$.
+> - **Rolle's / MVT Trap:** $f$ MUST be differentiable at every point in $(a, b)$! Example: $f(x) = |x|$ on $[-1, 1]$ is continuous on $[-1, 1]$ and $f(-1) = f(1) = 1$, yet there is **NO $c$** with $f'(c) = 0$ because $|x|$ has a sharp corner at $x = 0 \in (-1, 1)$.
+> - **How to prove "at least one root":** Use **Bolzano's / IVT**. **How to prove "at most one root" (exact uniqueness):** Combine **Bolzano's** (at least one) + **Rolle's Theorem** by contradiction (if 2 roots existed, $f'(c)=0$ somewhere between them; show $f'(x) \neq 0$!).
+
+---
+
+## 12. High-Yield Extras & Exam-Day Checklist
 
 - **Tangent & Normal Lines at $x = a$:**
   - Tangent: $y - f(a) = f'(a)(x - a)$

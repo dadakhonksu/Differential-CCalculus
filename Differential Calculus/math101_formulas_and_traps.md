@@ -53,6 +53,8 @@
   - Even root $\sqrt[\text{even}]{u} \implies u \ge 0$ (if in denominator: $u > 0$ strictly)
   - Odd root $\sqrt[3]{u} \implies$ all $\mathbb{R}$ (only avoid denominator $= 0$)
   - $\ln(u)$ or $\log(u) \implies u > 0$
+- **Combined Operations:** $\text{Dom}(f \pm g) = \text{Dom}(f \cdot g) = \text{Dom}(f) \cap \text{Dom}(g)$, and $\text{Dom}(f/g) = \text{Dom}(f) \cap \text{Dom}(g) \cap \{x \mid g(x) \neq 0\}$.
+  *(Trap: if $f(x) = \sqrt{x}$, then $(f \cdot f)(x) = x$, but its domain is STILL $[0, \infty)$, NOT $\mathbb{R}$!)*
 - **Composition:** $(f \circ g)(x) = f(g(x))$
   $$\text{Dom}(f \circ g) = \{ x \in \text{Dom}(g) \mid g(x) \in \text{Dom}(f) \}$$
 - **Even vs. Odd:**
@@ -117,6 +119,9 @@ Count $0, 1, 2, 3, 4$ inside $\frac{\sqrt{\;\;}}{2}$ for $\sin$, and reverse it 
 - $\cos(\alpha \pm \beta) = \cos\alpha\cos\beta \mp \sin\alpha\sin\beta$ *(note the flipped sign!)*
 - $\sin(2\theta) = 2\sin\theta\cos\theta$
 - $\cos(2\theta) = \cos^2\theta - \sin^2\theta = 1 - 2\sin^2\theta = 2\cos^2\theta - 1$
+- **Power-Reduction & Half-Angle:**
+  - $\sin^2\theta = \dfrac{1 - \cos 2\theta}{2}$, $\qquad \cos^2\theta = \dfrac{1 + \cos 2\theta}{2}$
+  - $\dfrac{1 - \cos x}{\sin x} = \dfrac{\sin x}{1 + \cos x} = \tan\!\left(\dfrac{x}{2}\right)$ *(multiply top & bottom by $1 + \cos x$)*
 
 ### Principal Ranges of Inverse Trig
 | Function | Domain | Principal Range | Quadrants |
@@ -148,6 +153,7 @@ Count $0, 1, 2, 3, 4$ inside $\frac{\sqrt{\;\;}}{2}$ for $\sin$, and reverse it 
 > [!WARNING]
 > **Traps:**
 > - **Absolute value limit:** $\lim_{x\to a} \frac{|x-a|}{x-a}$ **DNE** (left $= -1$, right $= +1$).
+> - **Table & Graph Limits:** $\lim_{x\to a} f(x)$ depends **only** on what $f(x)$ approaches from the left and right—ignore a filled dot at $f(a)$ or a hole at $x = a$.
 > - **Floor function $\lfloor x \rfloor$:** At any integer $n$, $\lim_{x\to n^-} \lfloor x \rfloor = n - 1$, while $\lim_{x\to n^+} \lfloor x \rfloor = n$.
 > - **Sum/Product of piecewise functions:** $\lim (f + g)$ **can exist** even if $\lim f$ and $\lim g$ both DNE! Always evaluate left and right limits of the *combined* expression.
 
